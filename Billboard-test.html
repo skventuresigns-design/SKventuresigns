@@ -415,14 +415,7 @@
         'brownstown': { name: 'Brownstown', lat: 38.9953, lon: -88.9531, hours: '24/7' },
         'desoto':     { name: 'DeSoto', lat: 37.8184, lon: -89.2273, hours: '24/7' },
         'floratv':    { name: 'Flora TV', lat: 38.6687, lon: -88.4853, hours: '24/7' },
-        'xeniatv':    { 
-            name: 'Xenia TV', 
-            lat: 38.6374, 
-            lon: -88.6374, 
-            hours: {
-                weekday: { open: 7, close: 22 },
-                weekend: { open: 7, close: 1 }
-            }
+        'xeniatv':    { name: 'Xenia TV', lat: 38.6374, lon: -88.6374, hours: '24/7'
         }
     };
 
@@ -443,11 +436,17 @@
     let currentTenMinTracker = null;
     let rotationTimer = null;
     let reportingEnabled = false;
+    let countingHours = null;
+
+        // <-- CHANGED: hours now come from the sheet (countingHours); none = 24/7
+    function hoursRangeToMinutes(text) {
+        const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(text || '');
+        if (!m) return null;
+        return { start: Number(m[1]) * 60 + Number(m[2]), end: Number(m[3]) * 60 + Number(m[4]) };
+    }
 
     function isLocationOpen() {
-        if (!activeLocation.hours || activeLocation.hours === '24/7') {
-            return true;
-        }
+        if (!countingHours) return true;
 
         let now;
         try {
@@ -456,19 +455,28 @@
             now = new Date();
         }
 
-        const day = now.getDay();
-        const hour = now.getHours();
-        const sched = activeLocation.hours;
+        const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        const todayText = String(countingHours[dayKeys[now.getDay()]] || 'closed').toLowerCase();
+        const yesterdayText = String(countingHours[dayKeys[(now.getDay() + 6) % 7]] || 'closed').toLowerCase();
 
-        if (day === 5 || day === 6) {
-            return (hour >= sched.weekend.open || hour < sched.weekend.close);
+        if (todayText === '24h') return true;
+
+        const today = hoursRangeToMinutes(todayText);
+        if (today) {
+            if (today.end > today.start) {
+                if (minutes >= today.start && minutes < today.end) return true;
+            } else if (minutes >= today.start) {
+                return true; // evening part of an overnight window
+            }
         }
 
-        if (day === 0 && hour < sched.weekend.close) {
-            return true;
+        const yesterday = hoursRangeToMinutes(yesterdayText);
+        if (yesterday && yesterday.end <= yesterday.start && minutes < yesterday.end) {
+            return true; // early-morning tail of last night's overnight window
         }
 
-        return (hour >= sched.weekday.open && hour < sched.weekday.close);
+        return false;
     }
 
     function logAdImpression(adItem) {
@@ -740,7 +748,8 @@ async function fetchFirestorePlaylist(town) {
 
     const locationSettings = {};
     locationSettings[town] = {
-        reportingEnabled: !!(f.reportingEnabled && f.reportingEnabled.booleanValue === true)
+        reportingEnabled: !!(f.reportingEnabled && f.reportingEnabled.booleanValue === true),
+        hoursJson: (f.hoursJson && f.hoursJson.stringValue) || '' // <-- NEW
     };
 
     return { locations: locations, locationSettings: locationSettings };
@@ -782,6 +791,13 @@ async function loadPlaylist(isBackgroundUpdate = false) {
 
        reportingEnabled =
             data.locationSettings?.[activeTown]?.reportingEnabled === true;
+                    // <-- NEW: counting hours from the sheet (empty = count 24/7)
+        try {
+            const rawHours = data.locationSettings?.[activeTown]?.hoursJson || '';
+            countingHours = rawHours ? JSON.parse(rawHours) : null;
+        } catch (e) {
+            countingHours = null;
+        }
 
         let freshQueue = [];
 
