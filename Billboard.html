@@ -402,8 +402,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const hasNoBanner = urlParams.get('nobanner') === 'true';
     const displayInterval = hasNoBanner ? 12000 : 10000;
-    const memoryRefreshCycle = 1800000;
-
+    
     if (hasNoBanner) {
         document.documentElement.classList.add('nobanner-mode');
     }
@@ -416,14 +415,7 @@
         'brownstown': { name: 'Brownstown', lat: 38.9953, lon: -88.9531, hours: '24/7' },
         'desoto':     { name: 'DeSoto', lat: 37.8184, lon: -89.2273, hours: '24/7' },
         'floratv':    { name: 'Flora TV', lat: 38.6687, lon: -88.4853, hours: '24/7' },
-        'xeniatv':    { 
-            name: 'Xenia TV', 
-            lat: 38.6374, 
-            lon: -88.6374, 
-            hours: {
-                weekday: { open: 7, close: 22 },
-                weekend: { open: 7, close: 1 }
-            }
+        'xeniatv':    { name: 'Xenia TV', lat: 38.6374, lon: -88.6374, hours: '24/7'
         }
     };
 
@@ -443,11 +435,18 @@
     let interactionTimer = null;
     let currentTenMinTracker = null;
     let rotationTimer = null;
+    let reportingEnabled = false;
+    let countingHours = null;
+
+        // <-- CHANGED: hours now come from the sheet (countingHours); none = 24/7
+    function hoursRangeToMinutes(text) {
+        const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(text || '');
+        if (!m) return null;
+        return { start: Number(m[1]) * 60 + Number(m[2]), end: Number(m[3]) * 60 + Number(m[4]) };
+    }
 
     function isLocationOpen() {
-        if (!activeLocation.hours || activeLocation.hours === '24/7') {
-            return true;
-        }
+        if (!countingHours) return true;
 
         let now;
         try {
@@ -456,25 +455,35 @@
             now = new Date();
         }
 
-        const day = now.getDay();
-        const hour = now.getHours();
-        const sched = activeLocation.hours;
+        const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        const todayText = String(countingHours[dayKeys[now.getDay()]] || 'closed').toLowerCase();
+        const yesterdayText = String(countingHours[dayKeys[(now.getDay() + 6) % 7]] || 'closed').toLowerCase();
 
-        if (day === 5 || day === 6) {
-            return (hour >= sched.weekend.open || hour < sched.weekend.close);
+        if (todayText === '24h') return true;
+
+        const today = hoursRangeToMinutes(todayText);
+        if (today) {
+            if (today.end > today.start) {
+                if (minutes >= today.start && minutes < today.end) return true;
+            } else if (minutes >= today.start) {
+                return true; // evening part of an overnight window
+            }
         }
 
-        if (day === 0 && hour < sched.weekend.close) {
-            return true;
+        const yesterday = hoursRangeToMinutes(yesterdayText);
+        if (yesterday && yesterday.end <= yesterday.start && minutes < yesterday.end) {
+            return true; // early-morning tail of last night's overnight window
         }
 
-        return (hour >= sched.weekday.open && hour < sched.weekday.close);
+        return false;
     }
 
     function logAdImpression(adItem) {
         if (typeof gtag !== 'function' || !adItem) return;
         if (!isLocationOpen()) return;
         if (urlParams.get('test') === 'true' || urlParams.get('preview') === 'true') return;
+        if (!reportingEnabled) return;
 
         gtag('event', 'billboard_ad_play', {
             'event_category': 'Digital Billboard Impressions',
@@ -531,111 +540,496 @@
         return 'image';
     }
 
-    async function loadPlaylist(isBackgroundUpdate = false) {
-        try {
-            const res = await fetch(`https://skventuresigns.com/playlist.json?t=${Date.now()}`);
-            if (!res.ok) throw new Error("HTTP error");
-            const data = await res.json();
 
-            let freshQueue = [];
-            const locSource = data.locations || data;
+// Register the test media cache and send it this location's image ads.
 
-            if (locSource && Array.isArray(locSource[activeTown])) {
-                freshQueue = locSource[activeTown];
-            } else if (locSource && typeof locSource === 'object') {
-                const availableKey = Object.keys(locSource).find(k => k.replace(/[^a-z0-9]/g, '') === activeTown);
-                if (availableKey) freshQueue = locSource[availableKey];
-            } else if (Array.isArray(data)) {
-                freshQueue = data;
-            }
+async function registerBillboardMediaCache(queue) {
+    if (!('serviceWorker' in navigator)) {
+        console.warn('Service workers are not supported.');
+        return;
+    }
 
-            let todayStr = "";
-            try {
-                const nowTz = new Date(new Date().toLocaleString("en-US", { timeZone: targetTimeZone }));
-                const y = nowTz.getFullYear();
-                const m = String(nowTz.getMonth() + 1).padStart(2, '0');
-                const d = String(nowTz.getDate()).padStart(2, '0');
-                todayStr = `${y}-${m}-${d}`;
-            } catch (e) {
-                const now = new Date();
-                todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            }
+    try {
+        const registration = await navigator.serviceWorker.register(
+            './billboard-media-cache-sw.js'
+        );
 
-            const parsedQueue = freshQueue.filter(item => {
-                if (!item.expirationDate || item.expirationDate.toString().trim() === '') return true;
+        await navigator.serviceWorker.ready;
 
-                let exp = item.expirationDate.toString().trim();
-                if (exp.includes('/')) {
-                    const parts = exp.split('/');
-                    if (parts.length === 3) {
-                        const m = parts[0].padStart(2, '0');
-                        const d = parts[1].padStart(2, '0');
-                        const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
-                        exp = `${y}-${m}-${d}`;
-                    }
+        const imageUrls = [...new Set([
+            './images/ad-background.png',
+            ...(queue || []).flatMap(item => {
+                if (!item) return [];
+
+                const urls = [];
+
+                if (item.type === 'image' && item.url) {
+                    urls.push(item.url);
                 }
-                
-                return exp >= todayStr;
-            }).map(item => {
-                const cleanUrl = item.imageUrl || item.url || item.image || '';
-                return {
-                    url: cleanUrl,
-                    type: detectMediaType(cleanUrl),
-                    name: item.advertiser || item.name || 'Direct Local Ad'
+
+                if (item.offlineUrl) {
+                    urls.push(item.offlineUrl);
+                }
+
+                return urls;
+            })
+        ].map(url => new URL(url, window.location.href).href))];
+
+        const worker = registration.active;
+
+        if (worker && imageUrls.length) {
+            worker.postMessage({
+                type: 'PRECACHE_BILLBOARD_IMAGES',
+                urls: imageUrls
+            });
+
+            console.log(
+                `Requested offline caching for ${imageUrls.length} billboard images.`
+            );
+        }
+    } catch (error) {
+        console.warn('Billboard media cache registration failed:', error);
+    }
+}
+
+// ===== PROOF OF PLAY (hourly counts) =====
+// Stays inactive until POP_ENDPOINT is filled in and the page is opened with &popkey=...
+const POP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwXbD_yPLWa4cMG8rMDpb8NMf6ifvh20Se3ADgRHqxfwbwAP5PIAM9zaL4u0eLVZbbn/exec';
+const POP_KEY = urlParams.get('popkey') || '';
+const POP_STORE_KEY = `skPopPendingProd_${activeTown}`; // <-- CHANGED
+const POP_BATCH_SIZE = 300;
+let popSending = false;
+
+function popEnabled() {
+    return !!POP_ENDPOINT && !!POP_KEY && urlParams.get('preview') !== 'true';
+}
+
+function popLoad() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(POP_STORE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+            return { entries: saved.entries || {}, inFlight: saved.inFlight || null };
+        }
+    } catch (e) {}
+    return { entries: {}, inFlight: null };
+}
+
+function popSave(state) {
+    try {
+        localStorage.setItem(POP_STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+        console.warn('Could not save proof-of-play counts:', e);
+    }
+}
+
+function countPlayForProof(item) {
+    if (!popEnabled() || !reportingEnabled) return;
+    if (!item || !item.adId || !item.contractId) return;
+    if (!isLocationOpen()) return;
+
+    // Count only if the picture really loaded on screen.
+    const slide = adSlideElements[currentAdIndex];
+    const img = slide ? slide.querySelector('img') : null;
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const hour = new Date().toISOString().slice(0, 13);
+    const key = hour + '|' + item.adId + '|' + item.contractId;
+    const seconds = Math.round(displayInterval / 1000);
+
+    const state = popLoad();
+    const entry = state.entries[key] || {
+        hour: hour,
+        adId: item.adId,
+        contractId: item.contractId,
+        plays: 0,
+        seconds: 0
+    };
+    entry.plays += 1;
+    entry.seconds += seconds;
+    state.entries[key] = entry;
+    popSave(state);
+}
+
+async function popSendOne(batch) {
+    const res = await fetch(POP_ENDPOINT, {
+        method: 'POST',
+        body: JSON.stringify({
+            batchId: batch.batchId,
+            locationId: activeTown,
+            key: POP_KEY,
+            entries: batch.entries
+        })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const result = await res.json();
+    if (!result || result.success !== true) {
+        throw new Error('Not accepted: ' + (result && result.error));
+    }
+}
+
+async function sendProofOfPlayBatches() {
+    if (!popEnabled() || popSending) return;
+    if (navigator.onLine === false) return;
+    popSending = true;
+
+    try {
+        for (let round = 0; round < 10; round++) {
+            const state = popLoad();
+
+            // Drop counts older than the server will accept (13 days).
+            const cutoff = new Date(Date.now() - 13 * 24 * 3600 * 1000).toISOString().slice(0, 13);
+            Object.keys(state.entries).forEach(k => {
+                if (state.entries[k].hour < cutoff) delete state.entries[k];
+            });
+
+            if (!state.inFlight) {
+                const keys = Object.keys(state.entries).sort();
+                if (keys.length === 0) { popSave(state); break; }
+
+                const chunk = keys.slice(0, POP_BATCH_SIZE);
+                state.inFlight = {
+                    batchId: activeTown + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+                    entries: chunk.map(k => state.entries[k])
                 };
-            }).filter(item => item.url !== '');
-
-            if (parsedQueue.length === 0) {
-                parsedQueue.push({
-                    type: 'house',
-                    headline: "ADVERTISE HERE",
-                    subhead: "CALL 844-907-4450",
-                    name: "S&K House Ad"
-                });
+                chunk.forEach(k => delete state.entries[k]);
             }
 
-            currentAdQueue = parsedQueue;
+            popSave(state);
+            await popSendOne(state.inFlight);
 
-            if (!isBackgroundUpdate) {
-                renderSlides(0);
-            } else {
-                updateSlidesSilently();
+            // Accepted. Re-read, in case plays were counted while sending.
+            const latest = popLoad();
+            latest.inFlight = null;
+            popSave(latest);
+        }
+    } catch (e) {
+        console.warn('Proof-of-play send failed; will retry later:', e);
+    } finally {
+        popSending = false;
+    }
+}
+
+function startProofOfPlaySender() {
+    if (!popEnabled()) return;
+    setTimeout(sendProofOfPlayBatches, 60 * 1000);
+    setInterval(sendProofOfPlayBatches, 10 * 60 * 1000);
+    window.addEventListener('online', () => setTimeout(sendProofOfPlayBatches, 5000));
+}
+
+async function fetchFirestorePlaylist(town) {
+    const url =
+        'https://firestore.googleapis.com/v1/projects/sk-ventures-digital-billboard/databases/(default)/documents/playlists/' + 
+        encodeURIComponent(town) + '?t=' + Date.now();
+
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const doc = await res.json();
+    const f = doc.fields || {};
+    const values = (f.ads && f.ads.arrayValue && f.ads.arrayValue.values) || [];
+
+    const ads = values.map(v => {
+        const a = (v.mapValue && v.mapValue.fields) || {};
+        const str = k => (a[k] && a[k].stringValue) || '';
+        return {
+            position: Number((a.position && a.position.integerValue) || 0),
+            advertiser: str('advertiser'),
+            imageUrl: str('imageUrl'),
+            activeDate: str('activeDate'),
+            expirationDate: str('expirationDate'),
+            adId: str('adId'),
+            contractId: str('contractId')
+        };
+    });
+
+    const locations = {};
+    locations[town] = ads;
+
+    const locationSettings = {};
+    locationSettings[town] = {
+        reportingEnabled: !!(f.reportingEnabled && f.reportingEnabled.booleanValue === true),
+        hoursJson: (f.hoursJson && f.hoursJson.stringValue) || '' // <-- NEW
+    };
+
+    return { locations: locations, locationSettings: locationSettings };
+}
+
+
+async function loadPlaylist(isBackgroundUpdate = false) {
+       try {
+        // NEW: Keep a separate last-known-good playlist for each location.
+        const playlistCacheKey = `skBillboardPlaylistProd_${activeTown}`; // <-- CHANGED
+        let data;
+        let loadedFromCache = false;
+
+        try {
+                data = await fetchFirestorePlaylist(activeTown);
+
+            // NEW: Cache only a valid object/array response after JSON parsing.
+            if (!data || (typeof data !== 'object')) {
+                throw new Error('Playlist response was not valid JSON data');
             }
+
+            // A storage failure must not stop a valid online playlist from playing.
+            try {
+                localStorage.setItem(playlistCacheKey, JSON.stringify(data));
+            } catch (storageError) {
+                console.warn('Could not save offline playlist copy:', storageError);
+            }
+        } catch (networkError) {
+            // NEW: Fall back to the last successful playlist if the network fails.
+            const savedPlaylist = localStorage.getItem(playlistCacheKey);
+            if (!savedPlaylist) throw networkError;
+
+            data = JSON.parse(savedPlaylist);
+            loadedFromCache = true;
+            console.warn('Using saved offline playlist:', networkError);
+        }
+
+        const locSource = data.locations || data;
+
+       reportingEnabled =
+            data.locationSettings?.[activeTown]?.reportingEnabled === true;
+                    // <-- NEW: counting hours from the sheet (empty = count 24/7)
+        try {
+            const rawHours = data.locationSettings?.[activeTown]?.hoursJson || '';
+            countingHours = rawHours ? JSON.parse(rawHours) : null;
         } catch (e) {
-            console.warn("Playlist load error:", e);
+            countingHours = null;
         }
+
+        let freshQueue = [];
+
+        if (locSource && Array.isArray(locSource[activeTown])) {
+            freshQueue = locSource[activeTown];
+        } else if (locSource && typeof locSource === 'object') {
+            const availableKey = Object.keys(locSource).find(
+                k => k.replace(/[^a-z0-9]/g, '') === activeTown
+            );
+
+            if (availableKey) freshQueue = locSource[availableKey];
+        } else if (Array.isArray(data)) {
+            freshQueue = data;
+        }
+
+        // Get today's date using this billboard's local time zone.
+        let todayStr = '';
+
+        try {
+            const nowTz = new Date(
+                new Date().toLocaleString('en-US', {
+                    timeZone: targetTimeZone
+                })
+            );
+
+            todayStr =
+                `${nowTz.getFullYear()}-` +
+                `${String(nowTz.getMonth() + 1).padStart(2, '0')}-` +
+                `${String(nowTz.getDate()).padStart(2, '0')}`;
+        } catch (e) {
+            const now = new Date();
+
+            todayStr =
+                `${now.getFullYear()}-` +
+                `${String(now.getMonth() + 1).padStart(2, '0')}-` +
+                `${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        // Select the currently valid ad for each of the 20 positions.
+        const parsedQueue = [];
+
+        for (let position = 1; position <= 20; position++) {
+            const candidates = freshQueue
+                .filter(item => Number(item.position) === position)
+                .filter(item => {
+                    const start = String(item.activeDate || '').trim();
+                    const end = String(item.expirationDate || '').trim();
+
+                    const hasStarted = !start || start <= todayStr;
+                    const hasNotExpired = !end || end >= todayStr;
+
+                    return hasStarted && hasNotExpired;
+                })
+                // If records overlap, prefer the one with the latest start date.
+                .sort((a, b) =>
+                    String(b.activeDate || '').localeCompare(
+                        String(a.activeDate || '')
+                    )
+                );
+
+            if (candidates.length > 0) {
+                const item = candidates[0];
+                const cleanUrl =
+                    item.imageUrl || item.url || item.image || '';
+
+                if (cleanUrl) {
+                    parsedQueue.push({
+                       position: position,
+                       url: cleanUrl,
+                       type: detectMediaType(cleanUrl),
+                       name: item.advertiser || item.name || 'Direct Local Ad',
+                        adId: item.adId || '',
+                        contractId: item.contractId || ''
+            });
+
+                    continue;
+                }
+            }
+
+            // No currently active ad for this position: show the default page.
+            parsedQueue.push({
+                position: position,
+                url: './preview.html',
+                offlineUrl: './images/Wanted.png',
+                type: 'html',
+                name: 'S&K Default Display'
+            });
+        }
+
+        currentAdQueue = parsedQueue;
+
+        // Cache this location's image ads for offline playback.
+        registerBillboardMediaCache(currentAdQueue);
+
+        if (!isBackgroundUpdate) {
+            renderSlides(0);
+        } else {
+            updateSlidesSilently();
+        }
+
+    } catch (e) {
+        console.warn('Playlist load error:', e);
+    }
+}
+ 
+
+
+
+function isPreviewItem(item) {
+    if (!item || !item.url) return false;
+
+    try {
+        const url = new URL(item.url, window.location.href);
+        return url.pathname.toLowerCase().endsWith('/preview.html');
+    } catch (error) {
+        return false;
+    }
+}
+
+function createMediaNode(item) {
+
+    // All preview.html slides use the same online/offline display.
+    if (isPreviewItem(item) || item.offlineUrl) {
+        const container = document.createElement('div');
+        container.style.width = '100%';
+        container.style.height = '100%';
+
+        let fallbackShown = false;
+
+        const showFallback = () => {
+            if (fallbackShown) return;
+            fallbackShown = true;
+
+            container.innerHTML = '';
+
+            const fallbackImage = document.createElement('img');
+            fallbackImage.src = './images/ad-background.png';
+            fallbackImage.alt = 'S&K offline background';
+            fallbackImage.style.width = '100%';
+            fallbackImage.style.height = '100%';
+            fallbackImage.style.objectFit = 'fill';
+            fallbackImage.style.display = 'block';
+
+            container.appendChild(fallbackImage);
+        };
+
+        // If the monitor already knows the internet is unavailable,
+        // show the cached background immediately.
+        if (billboardInternetAvailable === false) {
+            showFallback();
+            return container;
+        }
+
+        const htmlUrl = new URL(item.url, window.location.href);
+
+        if (htmlUrl.pathname.toLowerCase().endsWith('/preview.html')) {
+            htmlUrl.searchParams.set('location', activeTown);
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+
+        fetch(htmlUrl.toString(), {
+            signal: controller.signal,
+            cache: 'no-store'
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Preview unavailable: ' + response.status);
+            }
+
+            clearTimeout(timeout);
+
+            if (billboardInternetAvailable === false) {
+                showFallback();
+                return;
+            }
+
+            const obj = document.createElement('object');
+            obj.data = htmlUrl.toString();
+            obj.type = 'text/html';
+            obj.style.width = '100%';
+            obj.style.height = '100%';
+
+            obj.onerror = showFallback;
+
+            container.innerHTML = '';
+            container.appendChild(obj);
+        })
+        .catch(error => {
+            clearTimeout(timeout);
+            console.warn('Preview unavailable; showing offline background:', error);
+            showFallback();
+        });
+
+        return container;
     }
 
-    function createMediaNode(item) {
-        if (item.type === 'video') {
-            const video = document.createElement('video');
-            video.src = item.url;
-            video.autoplay = true;
-            video.muted = true;
-            video.loop = false;
-            video.playsInline = true;
-            video.setAttribute('playsinline', '');
-            video.setAttribute('webkit-playsinline', '');
-            video.setAttribute('referrerpolicy', 'no-referrer');
-            return video;
-        } else if (item.type === 'html') {
-            const obj = document.createElement('object');
-            obj.data = item.url;
-            obj.type = 'text/html';
-            return obj;
-        } else if (item.type === 'house') {
-            const house = document.createElement('div');
-            house.className = 'sk-house-slide';
-            house.innerHTML = `<h1>${item.headline}</h1><p>${item.subhead}</p>`;
-            return house;
-        } else {
-            const image = document.createElement('img');
-            image.src = item.url;
-            image.setAttribute('referrerpolicy', 'no-referrer');
-            image.setAttribute('loading', 'eager');
-            return image;
+    if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.src = item.url;
+        video.autoplay = true;
+        video.muted = true;
+        video.loop = false;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('referrerpolicy', 'no-referrer');
+        return video;
+
+    } else if (item.type === 'html') {
+        const obj = document.createElement('object');
+        const htmlUrl = new URL(item.url, window.location.href);
+
+        if (htmlUrl.pathname.toLowerCase().endsWith('/preview.html')) {
+            htmlUrl.searchParams.set('location', activeTown);
         }
+
+        obj.data = htmlUrl.toString();
+        obj.type = 'text/html';
+        return obj;
+
+    } else {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        return img;
     }
+}
+
+
+
 
     function renderSlides(startIndex = 0) {
         const viewport = document.getElementById('sk-ad-viewport');
@@ -676,6 +1070,21 @@
         });
     }
 
+    
+function refreshDefaultSlidesForConnection() {
+    currentAdQueue.forEach((item, idx) => {
+        // Refresh every preview slide, not just generated default slots.
+        if (!isPreviewItem(item) && !item.offlineUrl) return;
+
+        const slide = adSlideElements[idx];
+        if (!slide) return;
+
+        slide.innerHTML = '';
+        slide.appendChild(createMediaNode(item));
+    });
+}
+
+
     function scheduleNextRotation() {
         clearTimeout(rotationTimer);
         const activeItem = currentAdQueue[currentAdIndex];
@@ -699,6 +1108,59 @@
 
         rotationTimer = setTimeout(rotateAds, displayInterval);
     }
+
+
+let billboardInternetAvailable = null;
+
+function startBillboardConnectionMonitor() {
+    async function checkConnection() {
+        let isAvailable = false;
+
+        try {
+            // This is a normal fetch request, not a page navigation.
+            // The service worker will let it reach the actual website.
+            const response = await fetch(
+                 window.location.pathname + '?connectionCheck=' + Date.now(), // <-- CHANGED
+                {
+                    method: 'GET',
+                    cache: 'no-store'
+                }
+            );
+
+            isAvailable = response.ok;
+        } catch (error) {
+            isAvailable = false;
+        }
+
+        if (isAvailable !== billboardInternetAvailable) {
+            billboardInternetAvailable = isAvailable;
+
+            console.log(
+                isAvailable
+                    ? 'Internet connection restored.'
+                    : 'Internet connection unavailable. Using offline display.'
+            );
+
+            refreshDefaultSlidesForConnection();
+        }
+    }
+
+    // React immediately to the browser's connection signals.
+    window.addEventListener('offline', () => {
+        if (billboardInternetAvailable !== false) {
+            billboardInternetAvailable = false;
+            console.log('Computer reports offline. Using offline display.');
+            refreshDefaultSlidesForConnection();
+        }
+    });
+
+    window.addEventListener('online', checkConnection);
+
+    // Check now, then continue checking every 15 seconds.
+    checkConnection();
+    setInterval(checkConnection, 15000);
+}
+
 
     function rotateAds() {
         clearTimeout(rotationTimer);
@@ -724,6 +1186,7 @@
         const activeItem = currentAdQueue[currentAdIndex];
         if (activeItem) {
             logAdImpression(activeItem);
+            countPlayForProof(activeItem);
             scheduleNextRotation();
         }
     }
@@ -860,6 +1323,8 @@
     }
 
     function initBillboard() {
+        startBillboardConnectionMonitor();
+
         if (typeof lucide !== 'undefined') lucide.createIcons();
         syncTimeTheme();
         fetchWeather();
@@ -869,11 +1334,9 @@
         setInterval(updateLocalTime, 1000);
         setInterval(fetchWeather, 600000);
         setInterval(() => loadPlaylist(true), 300000);
+        startProofOfPlaySender();
         setInterval(syncTimeTheme, 300000);
 
-        setInterval(() => {
-            window.location.reload();
-        }, memoryRefreshCycle);
     }
 
     if (document.readyState === "complete" || document.readyState === "interactive") {
