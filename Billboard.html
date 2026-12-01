@@ -1032,10 +1032,10 @@ function createMediaNode(item) {
 function buildSlideContent(item) { // <-- NEW
     if (!sidesMode) return createMediaNode(item); // <-- NEW
     const wrap = document.createElement('div'); // <-- NEW
-    wrap.style.cssText = 'display:flex;width:100%;height:100%;'; // <-- NEW
+    wrap.style.cssText = 'display:flex;flex-direction:column;width:100%;height:100%;'; // <-- CHANGED
     for (let i = 0; i < 2; i++) { // <-- NEW
         const half = document.createElement('div'); // <-- NEW
-        half.style.cssText = 'width:50%;height:100%;position:relative;overflow:hidden;'; // <-- NEW
+        half.style.cssText = 'width:100%;height:50%;position:relative;overflow:hidden;'; // <-- CHANGED
         half.appendChild(createMediaNode(item)); // <-- NEW
         wrap.appendChild(half); // <-- NEW
     } // <-- NEW
