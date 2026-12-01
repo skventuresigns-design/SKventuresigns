@@ -402,6 +402,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const hasNoBanner = urlParams.get('nobanner') === 'true';
     const displayInterval = hasNoBanner ? 12000 : 10000;
+    const sidesMode = urlParams.get('sides') === '2'; // <-- NEW
     
     if (hasNoBanner) {
         document.documentElement.classList.add('nobanner-mode');
@@ -1028,7 +1029,18 @@ function createMediaNode(item) {
     }
 }
 
-
+function buildSlideContent(item) { // <-- NEW
+    if (!sidesMode) return createMediaNode(item); // <-- NEW
+    const wrap = document.createElement('div'); // <-- NEW
+    wrap.style.cssText = 'display:flex;width:100%;height:100%;'; // <-- NEW
+    for (let i = 0; i < 2; i++) { // <-- NEW
+        const half = document.createElement('div'); // <-- NEW
+        half.style.cssText = 'width:50%;height:100%;position:relative;overflow:hidden;'; // <-- NEW
+        half.appendChild(createMediaNode(item)); // <-- NEW
+        wrap.appendChild(half); // <-- NEW
+    } // <-- NEW
+    return wrap; // <-- NEW
+} // <-- NEW
 
 
     function renderSlides(startIndex = 0) {
@@ -1042,7 +1054,7 @@ function createMediaNode(item) {
         currentAdQueue.forEach((item, idx) => {
             const slide = document.createElement('div');
             slide.className = `sk-ad-slide ${idx === currentAdIndex ? 'active' : ''}`;
-            slide.appendChild(createMediaNode(item));
+            slide.appendChild(buildSlideContent(item)); // <-- CHANGED
             viewport.appendChild(slide);
             adSlideElements.push(slide);
         });
@@ -1064,7 +1076,7 @@ function createMediaNode(item) {
         currentAdQueue.forEach((item, idx) => {
             const slide = document.createElement('div');
             slide.className = `sk-ad-slide ${idx === currentAdIndex ? 'active' : ''}`;
-            slide.appendChild(createMediaNode(item));
+            slide.appendChild(buildSlideContent(item)); // <-- CHANGED
             viewport.appendChild(slide);
             adSlideElements.push(slide);
         });
@@ -1080,7 +1092,7 @@ function refreshDefaultSlidesForConnection() {
         if (!slide) return;
 
         slide.innerHTML = '';
-        slide.appendChild(createMediaNode(item));
+        slide.appendChild(buildSlideContent(item)); // <-- CHANGED
     });
 }
 
