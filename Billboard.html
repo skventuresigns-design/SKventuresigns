@@ -438,6 +438,7 @@
     let rotationTimer = null;
     let reportingEnabled = false;
     let countingHours = null;
+    let pendingQueue = null; // <-- NEW
 
         // <-- CHANGED: hours now come from the sheet (countingHours); none = 24/7
     function hoursRangeToMinutes(text) {
@@ -888,16 +889,18 @@ async function loadPlaylist(isBackgroundUpdate = false) {
             });
         }
 
-        currentAdQueue = parsedQueue;
+       const queueChanged = JSON.stringify(parsedQueue) !== JSON.stringify(currentAdQueue); // <-- NEW
 
-        // Cache this location's image ads for offline playback.
-        registerBillboardMediaCache(currentAdQueue);
+        registerBillboardMediaCache(parsedQueue); // <-- CHANGED
 
-        if (!isBackgroundUpdate) {
+            if (!isBackgroundUpdate) {
+            currentAdQueue = parsedQueue; // <-- CHANGED
             renderSlides(0);
-        } else {
-            updateSlidesSilently();
-        }
+            } else if (queueChanged) { // <-- NEW
+            pendingQueue = parsedQueue; // <-- NEW (switches at the end of the loop)
+            } else { // <-- NEW
+            pendingQueue = null; // <-- NEW
+            } // <-- NEW
 
     } catch (e) {
         console.warn('Playlist load error:', e);
@@ -1097,7 +1100,7 @@ function refreshDefaultSlidesForConnection() {
 }
 
 
-    function scheduleNextRotation() {
+       function scheduleNextRotation() {
         clearTimeout(rotationTimer);
         const activeItem = currentAdQueue[currentAdIndex];
         const activeSlide = adSlideElements[currentAdIndex];
@@ -1111,7 +1114,11 @@ function refreshDefaultSlidesForConnection() {
                 video.onended = () => {
                     rotateAds();
                 };
+                video.onerror = () => { rotateAds(); }; // <-- NEW
+                const maxMs = (isFinite(video.duration) && video.duration > 0) ? video.duration * 1000 + 5000 : 45000; // <-- NEW
+                rotationTimer = setTimeout(rotateAds, maxMs); // <-- NEW
                 video.play().catch(() => {
+                    clearTimeout(rotationTimer); // <-- NEW
                     rotationTimer = setTimeout(rotateAds, displayInterval);
                 });
                 return;
@@ -1178,6 +1185,14 @@ function startBillboardConnectionMonitor() {
         clearTimeout(rotationTimer);
 
         if (adSlideElements.length === 0) return;
+
+        // <-- NEW: if a new playlist is waiting and the loop is about to wrap, switch now
+        if (pendingQueue && (currentAdIndex + 1) % adSlideElements.length === 0) { // <-- NEW
+            currentAdQueue = pendingQueue; // <-- NEW
+            pendingQueue = null; // <-- NEW
+            renderSlides(0); // <-- NEW
+            return; // <-- NEW
+        } // <-- NEW
 
         if (adSlideElements[currentAdIndex]) {
             const prevVideo = adSlideElements[currentAdIndex].querySelector('video');
