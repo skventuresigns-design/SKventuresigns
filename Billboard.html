@@ -439,6 +439,7 @@
     let reportingEnabled = false;
     let countingHours = null;
     let pendingQueue = null; // <-- NEW
+    let lastRotationAt = ''; // <-- NEW
 
         // <-- CHANGED: hours now come from the sheet (countingHours); none = 24/7
     function hoursRangeToMinutes(text) {
@@ -718,6 +719,35 @@ function startProofOfPlaySender() {
     setInterval(sendProofOfPlayBatches, 10 * 60 * 1000);
     window.addEventListener('online', () => setTimeout(sendProofOfPlayBatches, 5000));
 }
+
+// ===== HEARTBEAT (tells the server this sign is still running) ===== // <-- NEW
+const HEARTBEAT_INTERVAL = 5 * 60 * 1000; // <-- NEW
+
+async function sendHeartbeat() { // <-- NEW
+    if (!popEnabled()) return; // <-- NEW
+    if (navigator.onLine === false) return; // <-- NEW
+    try { // <-- NEW
+        const item = currentAdQueue[currentAdIndex]; // <-- NEW
+        await fetch(POP_ENDPOINT, { // <-- NEW
+            method: 'POST', // <-- NEW
+            body: JSON.stringify({ // <-- NEW
+                type: 'heartbeat', // <-- NEW
+                locationId: activeTown, // <-- NEW
+                key: POP_KEY, // <-- NEW
+                currentAd: item ? (item.name || '') : '', // <-- NEW
+                lastRotationAt: lastRotationAt // <-- NEW
+            }) // <-- NEW
+        }); // <-- NEW
+    } catch (e) { // <-- NEW
+        console.warn('Heartbeat failed; will retry later:', e); // <-- NEW
+    } // <-- NEW
+} // <-- NEW
+
+function startHeartbeat() { // <-- NEW
+    if (!popEnabled()) return; // <-- NEW
+    setTimeout(sendHeartbeat, 30 * 1000); // <-- NEW
+    setInterval(sendHeartbeat, HEARTBEAT_INTERVAL); // <-- NEW
+} // <-- NEW
 
 async function fetchFirestorePlaylist(town) {
     const url =
@@ -1212,6 +1242,7 @@ function startBillboardConnectionMonitor() {
     function setupActiveSlide() {
         const activeItem = currentAdQueue[currentAdIndex];
         if (activeItem) {
+            lastRotationAt = new Date().toISOString(); // <-- NEW
             logAdImpression(activeItem);
             countPlayForProof(activeItem);
             scheduleNextRotation();
@@ -1362,6 +1393,7 @@ function startBillboardConnectionMonitor() {
         setInterval(fetchWeather, 600000);
         setInterval(() => loadPlaylist(true), 300000);
         startProofOfPlaySender();
+        startHeartbeat(); // <-- NEW
         setInterval(syncTimeTheme, 300000);
 
     }
