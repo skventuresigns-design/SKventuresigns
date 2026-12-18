@@ -1,4 +1,4 @@
-name: Events example: compress photos, fix photo shape, add pop-up gallery
+name: Events example photo gallery update
 
 on:
   push:
