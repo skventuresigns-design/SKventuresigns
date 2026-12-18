@@ -1,0 +1,24 @@
+name: Update contact form
+on:
+  push:
+    paths:
+      - .github/workflows/contact-form.yml
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply contact form patch
+        run: python3 tools/contact_form_patch.py
+      - name: Commit and remove temp files
+        run: |
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -q tools/contact_form_patch.py .github/workflows/contact-form.yml
+          git add Contact.html
+          git commit -m "Update contact form to Formspark and move booking box below the form"
+          git push
