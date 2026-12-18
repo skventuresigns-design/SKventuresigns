@@ -332,6 +332,47 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Appointment booking CTA */
+        .booking-cta {
+            max-width: 860px;
+            margin: 0 auto 50px auto;
+            padding: 0 24px;
+            text-align: center;
+        }
+        .booking-cta-inner {
+            background: rgba(62, 1, 0, 0.92);
+            border: 2px solid var(--sk-gold);
+            border-radius: 18px;
+            padding: 28px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        }
+        .booking-title {
+            color: var(--sk-gold);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+        }
+        .booking-text {
+            color: #ffffff;
+            font-size: 16px;
+            margin: 0 0 18px 0;
+        }
+        .booking-btn {
+            display: inline-block;
+            background: var(--sk-gold);
+            color: var(--sk-maroon);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 15px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .booking-btn:hover { transform: scale(1.04); opacity: 0.92; }
+
         .narrative-container {
             max-width: var(--ultra-wide-max);
             margin: 0 auto;
@@ -665,6 +706,15 @@
         
         <section class="contact-hero">
             <h1 class="et_pb_module_heading_main">Contact Us</h1>
+        </section>
+
+        <!-- Appointment Booking CTA -->
+        <section class="booking-cta" aria-labelledby="booking-heading">
+            <div class="booking-cta-inner">
+                <h2 id="booking-heading" class="booking-title">Prefer to Pick a Time?</h2>
+                <p class="booking-text">Book an appointment with Scott. Pick the day and time that works best for you.</p>
+                <a class="booking-btn" href="https://calendar.app.google/F2wnBXPMsmxFUwXA8" target="_blank" rel="noopener">Book an Appointment</a>
+            </div>
         </section>
 
         <!-- Precision Narrative Section (Now includes Form and Map for centering) -->
