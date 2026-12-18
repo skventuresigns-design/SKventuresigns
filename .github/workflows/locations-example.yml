@@ -1,0 +1,24 @@
+name: Build example locations page
+on:
+  push:
+    paths:
+      - .github/workflows/locations-example.yml
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build example page
+        run: python3 tools/example_locations_page.py
+      - name: Commit and remove temp files
+        run: |
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -q tools/example_locations_page.py .github/workflows/locations-example.yml
+          git add locations-example.html
+          git commit -m "Add example Locations page with How to Book section"
+          git push
