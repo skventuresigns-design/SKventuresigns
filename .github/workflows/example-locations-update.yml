@@ -1,0 +1,24 @@
+name: Update example locations page
+on:
+  push:
+    paths:
+      - '.github/workflows/example-locations-update.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build example page
+        run: python3 tools/example_locations_page.py
+      - name: Commit and remove temp files
+        run: |
+          git rm -q .github/workflows/example-locations-update.yml tools/example_locations_page.py
+          git add locations-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Update example Locations page: How to Book button, format note, spacing"
+          git push
