@@ -1,0 +1,77 @@
+name: Add booking CTA
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/add-booking-cta.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add booking CTA to Contact.html
+        run: |
+          python3 - <<'PYEOF'
+          p = "Contact.html"
+          s = open(p, encoding="utf-8").read()
+          CSS_OLD = "        .narrative-container {\n"
+          CSS_NEW = """        /* Appointment booking CTA */
+                  .booking-cta {
+                      max-width: 860px;
+                      margin: 0 auto 50px auto;
+                      padding: 0 24px;
+                      text-align: center;
+                  }
+                  .booking-cta-inner {
+                      background: rgba(62, 1, 0, 0.92);
+                      border: 2px solid var(--sk-gold);
+                      border-radius: 18px;
+                      padding: 28px 24px;
+                      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+                  }
+                  .booking-title {
+                      color: var(--sk-gold);
+                      font-family: Georgia, "Times New Roman", serif;
+                      font-size: 28px;
+                      font-weight: 600;
+                      margin: 0 0 8px 0;
+                  }
+                  .booking-text {
+                      color: #ffffff;
+                      font-size: 16px;
+                      margin: 0 0 18px 0;
+                  }
+                  .booking-btn {
+                      display: inline-block;
+                      background: var(--sk-gold);
+                      color: var(--sk-maroon);
+                      font-weight: 800;
+                      text-transform: uppercase;
+                      letter-spacing: 1px;
+                      font-size: 15px;
+                      padding: 14px 28px;
+                      border-radius: 12px;
+                      text-decoration: none;
+                      transition: transform 0.2s ease, opacity 0.2s ease;
+                  }
+                  .booking-btn:hover { transform: scale(1.04); opacity: 0.92; }
+
+                  .narrative-container {
+          """
+          assert s.count(CSS_OLD) == 1
+          s = s.replace(CSS_OLD, CSS_NEW)
+          HTML_OLD = "        <!-- Precision Narrative Section (Now includes Form and Map for centering) -->\n        <section class=\"narrative-container\">\n"
+          HTML_NEW = "        <!-- Appointment Booking CTA -->\n        <section class=\"booking-cta\" aria-labelledby=\"booking-heading\">\n            <div class=\"booking-cta-inner\">\n                <h2 id=\"booking-heading\" class=\"booking-title\">Prefer to Pick a Time?</h2>\n                <p class=\"booking-text\">Book an appointment with Scott. Pick the day and time that works best for you.</p>\n                <a class=\"booking-btn\" href=\"https://calendar.app.google/F2wnBXPMsmxFUwXA8\" target=\"_blank\" rel=\"noopener\">Book an Appointment</a>\n            </div>\n        </section>\n\n        <!-- Precision Narrative Section (Now includes Form and Map for centering) -->\n        <section class=\"narrative-container\">\n"
+          assert s.count(HTML_OLD) == 1
+          s = s.replace(HTML_OLD, HTML_NEW)
+          open(p, "w", encoding="utf-8").write(s)
+          print("booking CTA added")
+          PYEOF
+          git rm -q .github/workflows/add-booking-cta.yml
+          git config user.name "SK Signs Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Google appointment booking button to Contact page"
+          git push
