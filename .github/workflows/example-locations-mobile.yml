@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - name: Build example page
         run: |
           git show 447ef4e0c928b699292543173f538a9a672b98cd:tools/example_locations_page.py > /tmp/example_locations_page.py
