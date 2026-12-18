@@ -535,6 +535,15 @@
             width: 100%;
         }
 
+        select.input-text-single, input[type="date"].input-text-single {
+            height: auto;
+            min-height: 38px;
+            padding: 8px;
+            line-height: normal;
+        }
+        input[type="date"].input-text-single { height: var(--field-box-height); }
+        .booking-cta { margin-top: 50px; }
+
         #form-status { display: none; margin-top: 15px; padding: 15px; text-align: center; font-weight: 700; border-radius: 4px; width: 100%; max-width: 306px; }
 
         /* -----------------------------------------------------------
@@ -708,15 +717,6 @@
             <h1 class="et_pb_module_heading_main">Contact Us</h1>
         </section>
 
-        <!-- Appointment Booking CTA -->
-        <section class="booking-cta" aria-labelledby="booking-heading">
-            <div class="booking-cta-inner">
-                <h2 id="booking-heading" class="booking-title">Prefer to Pick a Time?</h2>
-                <p class="booking-text">Book an appointment with Scott. Pick the day and time that works best for you.</p>
-                <a class="booking-btn" href="https://calendar.app.google/F2wnBXPMsmxFUwXA8" target="_blank" rel="noopener">Book an Appointment</a>
-            </div>
-        </section>
-
         <!-- Precision Narrative Section (Now includes Form and Map for centering) -->
         <section class="narrative-container">
             <!-- LEFT COLUMN -->
@@ -734,37 +734,61 @@
 
                 <!-- LEFT: Lead Generation Form -->
                 <div class="form-left-panel">
-                    <form id="contact-scott-form" action="https://formspree.io/f/mgodgnog" method="POST">
+                    <form id="contact-scott-form" action="https://submit-form.com/RLZsnyrXI" method="POST">
+                        <input type="checkbox" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
                         <div class="form-field-group">
-                            <label class="field-label">Your Name</label>
-                            <input type="text" name="client_name" class="input-text-single" required>
+                            <label class="field-label" for="cf-name">Your Name</label>
+                            <input type="text" id="cf-name" name="name" class="input-text-single" autocomplete="name" required>
                         </div>
                         <div class="form-field-group">
-                            <label class="field-label">Your Email</label>
-                            <!-- Updated to 'email' instead of '_replyto' for better Formspree parsing -->
-                            <input type="email" name="email" class="input-text-single" required>
+                            <label class="field-label" for="cf-email">Your Email</label>
+                            <input type="email" id="cf-email" name="email" class="input-text-single" autocomplete="email" required>
                         </div>
                         <div class="form-field-group">
-                            <label class="field-label">Phone Number</label>
-                            <input type="tel" name="phone" class="input-text-single" required>
-                        </div>
-                        
-                        <div class="form-field-group">
-                            <label class="field-label">How did you hear about us?</label>
-                            <input type="text" name="lead_source" class="input-text-single" placeholder="Enter source...">
-                        </div>
-
-                        <div class="form-field-group">
-                            <label class="field-label">Subject</label>
-                            <input type="text" name="_subject" class="input-text-single">
+                            <label class="field-label" for="cf-phone">Phone Number</label>
+                            <input type="tel" id="cf-phone" name="phone" class="input-text-single" autocomplete="tel" required>
                         </div>
                         <div class="form-field-group">
-                            <label class="field-label">Your message (optional)</label>
-                            <textarea name="message" class="input-text-msg"></textarea>
+                            <label class="field-label" for="cf-service">What are you looking for?</label>
+                            <select id="cf-service" name="service" class="input-text-single" required>
+                                <option value="">Choose one...</option>
+                                <option>Digital billboard advertising</option>
+                                <option>Mobile digital sign trailer rental</option>
+                                <option>Event or festival advertising</option>
+                                <option>Effingham County Fair advertising</option>
+                                <option>Buy an LED sign (indoor or outdoor)</option>
+                                <option>Sign repair or maintenance</option>
+                                <option>Computer or IT services</option>
+                                <option>Something else</option>
+                            </select>
                         </div>
-
+                        <div class="form-field-group">
+                            <label class="field-label" for="cf-date">Event or display date (optional)</label>
+                            <input type="date" id="cf-date" name="event_date" class="input-text-single">
+                        </div>
+                        <div class="form-field-group">
+                            <label class="field-label" for="cf-location">Event or display city (optional)</label>
+                            <input type="text" id="cf-location" name="location" class="input-text-single" placeholder="City or town">
+                        </div>
+                        <div class="form-field-group">
+                            <label class="field-label" for="cf-source">How did you hear about us?</label>
+                            <select id="cf-source" name="lead_source" class="input-text-single">
+                                <option value="">Choose one...</option>
+                                <option>Google search</option>
+                                <option>Facebook</option>
+                                <option>Referral from a friend or client</option>
+                                <option>Saw one of our digital signs</option>
+                                <option>Drove past our office</option>
+                                <option>Chamber or community event</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-field-group">
+                            <label class="field-label" for="cf-message">Your message (optional)</label>
+                            <textarea id="cf-message" name="message" class="input-text-msg"></textarea>
+                        </div>
                         <input type="submit" id="submit-btn" class="btn-submit-contact" value="Submit">
-                        <div id="form-status"></div>
+                        <div id="form-status" role="status" aria-live="polite"></div>
                     </form>
                 </div>
             </div>
@@ -789,6 +813,15 @@
                         width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
                     </iframe>
                 </div>
+            </div>
+        </section>
+
+        <!-- Appointment Booking CTA -->
+        <section class="booking-cta" aria-labelledby="booking-heading">
+            <div class="booking-cta-inner">
+                <h2 id="booking-heading" class="booking-title">Prefer to Pick a Time?</h2>
+                <p class="booking-text">Book an appointment with Scott. Pick the day and time that works best for you.</p>
+                <a class="booking-btn" href="https://calendar.app.google/F2wnBXPMsmxFUwXA8" target="_blank" rel="noopener">Book an Appointment</a>
             </div>
         </section>
 
@@ -1130,59 +1163,47 @@
             
             trackSectionView();
 
-            // Contact Form Spree Handler Logic Integration
+            // Contact Form Handler: Formspark
             const contactForm = document.getElementById('contact-scott-form');
             const status = document.getElementById('form-status');
             const btn = document.getElementById('submit-btn');
+
+            function showFormStatus(message, ok) {
+                status.innerText = message;
+                status.style.display = "block";
+                status.style.background = ok ? "#28a745" : "#dc3545";
+                status.style.color = "white";
+            }
 
             if (contactForm) {
                 contactForm.addEventListener('submit', async function(ev) {
                     ev.preventDefault();
                     btn.disabled = true;
                     btn.value = "SENDING...";
-                    const data = new FormData(contactForm);
-                    
+                    const formData = new FormData(contactForm);
+                    const body = {};
+                    formData.forEach((value, key) => { body[key] = value; });
+
                     try {
-                        const res = await fetch(contactForm.action, { 
-                            method: 'POST', 
-                            body: data, 
-                            headers: { 'Accept': 'application/json' } 
+                        const res = await fetch(contactForm.action, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            body: JSON.stringify(body)
                         });
-                        
                         if (res.ok) {
-                            status.innerText = "SENT SUCCESSFULLY! SCOTT WILL REACH OUT.";
-                            status.style.display = "block";
-                            status.style.background = "#28a745";
-                            status.style.color = "white";
+                            showFormStatus("SENT SUCCESSFULLY! SCOTT WILL REACH OUT.", true);
                             contactForm.reset();
-                            btn.value = "SUBMIT";
-                            btn.disabled = false;
                         } else {
-                            const responseData = await res.json();
-                            if (responseData.errors) {
-                                status.innerText = responseData.errors.map(error => error.message).join(", ");
-                            } else if (responseData.error) {
-                                status.innerText = responseData.error.toUpperCase();
-                            } else {
-                                status.innerText = "ERROR. PLEASE CALL 844-907-4450.";
-                            }
-                            status.style.display = "block";
-                            status.style.background = "#dc3545";
-                            status.style.color = "white";
-                            btn.value = "SUBMIT";
-                            btn.disabled = false;
+                            showFormStatus("SOMETHING WENT WRONG. PLEASE CALL 844-907-4450.", false);
                         }
                     } catch (e) {
-                        status.innerText = "NETWORK ERROR. PLEASE CALL 844-907-4450.";
-                        status.style.display = "block";
-                        status.style.background = "#dc3545";
-                        status.style.color = "white";
-                        btn.value = "SUBMIT";
-                        btn.disabled = false;
+                        showFormStatus("NETWORK ERROR. PLEASE CALL 844-907-4450.", false);
                     }
+                    btn.value = "Submit";
+                    btn.disabled = false;
                 });
             }
-            
+
             const cookies = document.cookie.split('; ').reduce((acc, curr) => {
                 const [k, v] = curr.split('='); acc[k] = v; return acc;
             }, {});
