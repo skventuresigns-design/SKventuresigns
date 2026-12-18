@@ -1,1 +1,4 @@
+User-agent: *
+Allow: /
+
 Sitemap: https://skventuresigns.com/sitemap.xml
