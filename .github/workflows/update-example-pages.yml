@@ -1,0 +1,31 @@
+name: Build example pages (Events, LED signs, Repair, Pixel help)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-example-pages.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Build example pages
+        run: python3 tools/example_build/build_examples.py
+
+      - name: Commit and push
+        run: |
+          git rm -r -q .github/workflows/update-example-pages.yml tools/example_build
+          git add events-example.html led-signs-example.html sign-repair-example.html pixel-guide-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Add example preview pages: Events & Fairs, LED signs for sale, Sign repair, Pixel help"
+          git push origin HEAD:main
