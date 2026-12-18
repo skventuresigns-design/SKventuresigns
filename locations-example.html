@@ -601,6 +601,9 @@
         /* Match the space above the Regional High-Traffic Impact box to the space below it (60px each) */
         #billboard-container { padding-bottom: 0; }
         .impact-section { padding-top: 10px; }
+        @media (max-width: 1023px) {
+            .hero-image-col .featured-image { width: 100%; max-width: 100%; height: auto; }
+        }
         @media (max-width: 900px) { .howto-steps { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 560px) {
             .howto-steps { grid-template-columns: 1fr; }
