@@ -1,0 +1,31 @@
+name: Update live locations page
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-live-locations.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Build live locations page
+        run: python3 tools/live_locations_page.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/update-live-locations.yml tools/live_locations_page.py
+          git add Locations.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Locations: add How to Book Your Ad section and button"
+          git push origin HEAD:main
