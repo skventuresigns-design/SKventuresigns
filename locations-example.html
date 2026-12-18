@@ -456,7 +456,7 @@
             .banner-h2 { font-size: 24px; line-height: 30px; }
         }
         /* How to Book section */
-        .howto-section { background-color: var(--bg-primary); padding: 10px 20px 70px; transition: background-color 0.3s; }
+        .howto-section { background-color: var(--bg-primary); padding: 10px 20px 70px; scroll-margin-top: calc(var(--header-height) + 20px); transition: background-color 0.3s; }
         .howto-card {
             background-color: var(--sk-maroon);
             border: 2px solid var(--sk-gold);
@@ -494,7 +494,7 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 22px;
-            margin: 0 0 38px 0;
+            margin: 0 0 28px 0;
             padding: 0;
         }
         .howto-steps li {
@@ -529,6 +529,18 @@
             line-height: 1.55;
             margin: 0;
         }
+        .howto-note {
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 32px auto;
+            padding: 14px 20px;
+            background-color: rgba(0, 0, 0, 0.18);
+            border-radius: 14px;
+        }
+        .howto-note strong { color: var(--sk-gold); }
         .howto-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
         .howto-btn-primary {
             display: inline-block;
@@ -571,6 +583,24 @@
             border-radius: 999px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
         }
+        /* Hero: on desktop, the left picture fills the height of the right words and buttons */
+        .hero-row { align-items: center; }
+        @media (min-width: 1024px) {
+            .hero-row { align-items: stretch; }
+            .hero-image-col { position: relative; }
+            .hero-image-col .featured-image {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                object-fit: cover;
+                object-position: center;
+            }
+        }
+        /* Match the space above the Regional High-Traffic Impact box to the space below it (60px each) */
+        #billboard-container { padding-bottom: 0; }
+        .impact-section { padding-top: 10px; }
         @media (max-width: 900px) { .howto-steps { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 560px) {
             .howto-steps { grid-template-columns: 1fr; }
@@ -647,6 +677,60 @@
       ],
       "sameAs": [
         "https://www.facebook.com/SKVenturesInc/"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://skventuresigns.com/locations-example.html#how-to-book",
+      "name": "How to Book a Digital Billboard Ad",
+      "description": "Four steps to book a digital billboard ad with S&K Venture Signs in Illinois.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Pick your spots and dates",
+          "text": "Tell us the locations you want, your start date, and how long your ad will run."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Send your Ad or Creative Design",
+          "text": "Send your finished Ad or Creative Design, or ask us for a referral to a professional designer who can make one for you."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Approve your ad",
+          "text": "We check your Ad or Creative Design and send it to you for approval before it goes on the signs."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Your ad goes live",
+          "text": "Your ad starts on the date you chose and runs for the full time you booked."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://skventuresigns.com/locations-example.html#how-to-book-faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What format does my Ad or Creative Design need to be in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Send a PNG or JPG file. The file must be in a 2:1 ratio (width to height). For example, 1920 x 960 pixels."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long does it take to book a digital billboard ad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Booking takes four steps: pick your spots and dates, send your Ad or Creative Design, approve your ad, and your ad goes live."
+          }
+        }
       ]
     },
     {
@@ -761,8 +845,8 @@
     <!-- Hero Content -->
     <div class="hero-container py-16 lg:py-24">
         <div class="max-w-[1800px] mx-auto px-6">
-            <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-32">
-                <div class="w-full lg:w-1/2 flex justify-center">
+            <div class="hero-row flex flex-col lg:flex-row gap-12 lg:gap-32">
+                <div class="hero-image-col w-full lg:w-1/2 flex justify-center">
                     <img src="./images/S&K-Sign-in-Sky.png" alt="Featured Billboard" class="featured-image" />
                 </div>
                 <div class="w-full lg:w-1/2 text-center space-y-6">
@@ -780,6 +864,11 @@
                                 <span class="btn-text">Message Scott Robinson</span>
                             </a>
                         </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <a href="#how-to-book" class="bg-[#FFC627] text-[#3E0100] font-bold uppercase text-sm py-3 px-8 rounded-full inline-flex items-center shadow-lg transition-transform hover:-translate-y-1">
+                            <span class="btn-text flex items-center">How to Book <i data-lucide="chevron-down" class="w-4 h-4 ml-1"></i></span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -823,13 +912,13 @@
                     </li>
                     <li>
                         <span class="howto-num">2</span>
-                        <h3>Send your ad</h3>
-                        <p>Send your finished ad, or ask us for a referral to a professional designer who can make one for you.</p>
+                        <h3>Send your Ad or Creative Design</h3>
+                        <p>Send your finished Ad or Creative Design, or ask us for a referral to a professional designer who can make one for you.</p>
                     </li>
                     <li>
                         <span class="howto-num">3</span>
                         <h3>Approve your ad</h3>
-                        <p>We check your ad and send it to you for approval before it goes on the signs.</p>
+                        <p>We check your Ad or Creative Design and send it to you for approval before it goes on the signs.</p>
                     </li>
                     <li>
                         <span class="howto-num">4</span>
@@ -837,6 +926,7 @@
                         <p>Your ad starts on the date you chose and runs for the full time you booked.</p>
                     </li>
                 </ol>
+                <p class="howto-note"><strong>Ad or Creative Design format:</strong> PNG or JPG &middot; 2:1 ratio (width to height) &middot; Example: 1920 x 960 pixels</p>
                 <div class="howto-actions">
                     <a class="howto-btn-primary" href="./Contact.html#contact-scott-form">Request a Quote</a>
                     <a class="howto-btn-outline" href="https://calendar.app.google/F2wnBXPMsmxFUwXA8" target="_blank" rel="noopener">Book an Appointment</a>
