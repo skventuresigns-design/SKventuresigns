@@ -133,13 +133,16 @@
         .svc:nth-child(even) a.more { background: #023456; border-color: #fff; }
 
         /* FAQ */
-        .faq-item { background: var(--card-bg); border: 2px solid var(--sk-gold); border-left: 8px solid var(--sk-maroon); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
-        .faq-item summary { cursor: pointer; padding: 18px 56px 18px 22px; font-weight: 600; font-size: 17px; list-style: none; position: relative; color: var(--sk-maroon); }
+        .faq-item { background: var(--sk-gold); border: 2px solid #000000; border-left: 8px solid var(--sk-maroon); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+        .faq-item summary { cursor: pointer; padding: 18px 56px 18px 22px; font-weight: 600; font-size: 17px; list-style: none; position: relative; color: #000000; }
         .dark-mode .faq-item summary { color: var(--sk-gold); }
         .faq-item summary::-webkit-details-marker { display: none; }
-        .faq-item summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 700; color: var(--sk-nav-gold); }
+        .faq-item summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 700; color: #000000; }
         .faq-item[open] summary::after { content: "\2212"; }
-        .faq-item p { padding: 0 22px 20px; margin: 0; font-size: 15px; line-height: 1.7; }
+        .faq-item p { padding: 0 22px 20px; margin: 0; font-size: 15px; line-height: 1.7; color: #000000; }
+        .dark-mode .faq-item { background: #ffffff; }
+        .dark-mode .faq-item summary::after { color: var(--sk-gold); }
+        .dark-mode .faq-item p { color: #000000; }
 
         /* Settings panel (Bright / Dark / outline) */
         .theme-toggle-wrapper { position: fixed; top: 140px; right: 20px; z-index: 1001; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
