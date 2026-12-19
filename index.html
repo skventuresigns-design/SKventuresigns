@@ -135,6 +135,9 @@
         .svc-grid > .svc:nth-child(even) { background: #DAA421; }
         .svc img { height: 200px; width: 100%; object-fit: contain; margin-bottom: 14px; }
         .svc h3 { font-size: 24px; margin-bottom: 8px; }
+        .svc h3 .sales-break { display: none; }
+        @media (max-width: 639px) { .svc h3 .sales-break { display: inline; } }
+        @media (min-width: 1024px) { .svc h3.sales-title { white-space: nowrap; font-size: min(24px, calc(2.42vw - 9px)); } }
         .svc p { flex-grow: 1; font-size: 14px; margin-bottom: 20px; }
         .svc a.more { display: block; text-align: center; padding: 12px; border-radius: 9999px; font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: #fff; background: #2A0001; border: 4px solid var(--sk-gold); }
         .svc:nth-child(even) a.more { background: #023456; border-color: #fff; }
@@ -399,7 +402,7 @@
                 <div class="svc">
                     <!-- PHOTO PLACEHOLDER: swap the src for your own picture -->
                     <img src="./images/sales.png" alt="LED digital sign for sale from S&K Venture Signs">
-                    <h3>Digital Sign Sales w/ RTO Options</h3>
+                    <h3 class="sales-title">Sales &amp;<br class="sales-break"> Rent to Own</h3>
                     <p>Complete LED digital signs with NovaStar control systems. We help you choose, set up, and learn to run your sign, with operator training included, in person or remotely.</p>
                     <a class="more" href="./Services.html#sales">Shop Digital Signs</a>
                 </div>
