@@ -1,0 +1,31 @@
+name: Update index FAQ light red border and black boxes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-index-faq-light-red.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update home page
+        run: python3 tools/patch_index_faq_light_red.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/update-index-faq-light-red.yml tools/patch_index_faq_light_red.py
+          git add index.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Home page FAQ light mode: red border and shadow, black boxes, gold letters"
+          git push origin HEAD:main
