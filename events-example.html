@@ -784,6 +784,31 @@
             .ex-grid-4, .ex-steps { grid-template-columns: 1fr; }
             .ex-lead { font-size: 16px; }
         }
+        /* ===== Light / dark bands ===== */
+        .ex-band { padding: 64px 0; }
+        .ex-band-light { background-color: #ffffff; color: #111; transition: background-color 0.3s ease, color 0.3s ease; }
+        .ex-band-maroon { background-color: var(--sk-maroon); color: #fff; }
+        .ex-band-blue { background-color: var(--sk-scott-blue); color: #fff; }
+        .dark-mode .ex-band-light { background-color: #1a1a1a; color: #fff; }
+        .ex-band-light .ex-h2 { color: var(--sk-maroon); }
+        .dark-mode .ex-band-light .ex-h2 { color: var(--sk-gold); }
+        .ex-band-light .ex-lead { color: #222; }
+        .dark-mode .ex-band-light .ex-lead { color: #fff; }
+        .ex-band-light .ex-card { background: #fff; border: 2px solid var(--sk-gold); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+        .ex-band-light .ex-card h3 { color: var(--sk-maroon); }
+        .ex-band-light .ex-card p { color: #222; }
+        .ex-band-light .ex-card a { color: #8a5a00; }
+        .dark-mode .ex-band-light .ex-card { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 198, 39, 0.5); box-shadow: none; }
+        .dark-mode .ex-band-light .ex-card h3 { color: var(--sk-gold); }
+        .dark-mode .ex-band-light .ex-card p { color: #fff; }
+        .dark-mode .ex-band-light .ex-card a { color: var(--sk-gold); }
+        .ex-band-blue .ex-h2 { color: #fff; }
+        .ex-band-blue .ex-steps li { background: #ffffff; border-color: #ffffff; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
+        .ex-band-blue .ex-steps h3 { color: var(--sk-maroon); }
+        .ex-band-blue .ex-steps p { color: #222; }
+        @media (max-width: 768px) {
+            .ex-band { padding: 48px 0; }
+        }
         /* ===== Event photo gallery ===== */
         .ex-gallery { align-items: start; }
         .ex-gallery-item { margin: 0; border: 2px solid var(--sk-gold); border-radius: 18px; overflow: hidden; background: #000; }
@@ -1070,11 +1095,10 @@
         </div>
     </div>
 
-    <div class="services-content-wrapper">
+    <div class="ex-band ex-band-light">
         <div class="ex-inner">
 
             <section class="ex-section" id="event-sign-rentals">
-                <p class="ex-kicker ex-kicker-lg">Events &amp; Fairs</p>
                 <h2 class="ex-h2">Make Your Event Easy to Find</h2>
                 <p class="ex-lead">Rent a mobile digital sign trailer for your event. We bring the sign, tow it to your location, set it up, and program your message. Use it for a birthday, anniversary, graduation party, festival, fair, or business event. We are willing to travel.</p>
 
@@ -1117,7 +1141,11 @@
                     </figure>
                 </div>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-maroon">
+        <div class="ex-inner">
             <section class="ex-section" id="prices">
                 <h2 class="ex-h2">Sign Sizes and Prices</h2>
                 <p class="ex-lead">Pick the sign that fits your event. All rentals are subject to sign availability.</p>
@@ -1145,7 +1173,11 @@
                 </div>
                 <p class="ex-note"><strong>Good to know:</strong> Multiple days may get a discount. We are willing to travel. Prices can change for mileage over 50 miles and for sign availability. Ask us for a quote for your dates and location.</p>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-blue">
+        <div class="ex-inner">
             <section class="ex-section" id="how-it-works">
                 <h2 class="ex-h2">How Event Sign Rentals Work</h2>
                 <ol class="ex-steps">
@@ -1171,7 +1203,11 @@
                     </li>
                 </ol>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-light">
+        <div class="ex-inner">
             <section class="ex-section" id="what-to-know">
                 <h2 class="ex-h2">What to Know Before You Book</h2>
                 <div class="ex-grid ex-grid-2">
@@ -1193,7 +1229,11 @@
                     </div>
                 </div>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-maroon">
+        <div class="ex-inner">
             <section class="ex-section" id="faq">
                 <h2 class="ex-h2">Events &amp; Fairs Questions</h2>
                 <div class="ex-faq">
@@ -1231,7 +1271,6 @@
                     </details>
                 </div>
             </section>
-
         </div>
     </div>
 
