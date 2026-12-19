@@ -1,0 +1,31 @@
+name: Update events example bands
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-events-bands.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update Events example page
+        run: python3 tools/patch_events_bands.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/update-events-bands.yml tools/patch_events_bands.py
+          git add events-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Events example: remove kicker, light and dark bands, blue steps band"
+          git push origin HEAD:main
