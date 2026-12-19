@@ -1,0 +1,31 @@
+name: Home page What We Do spacing
+
+on:
+  push:
+    paths:
+      - '.github/workflows/index-whatwedo-spacing.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update home page What We Do spacing
+        run: python3 tools/patch_index_whatwedo_spacing.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/index-whatwedo-spacing.yml tools/patch_index_whatwedo_spacing.py
+          git add index.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Home page: remove spacer breaks and even out What We Do spacing"
+          git push origin HEAD:main
