@@ -1,0 +1,31 @@
+name: Update events example steps band black
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-events-steps-black.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update Events example page
+        run: python3 tools/patch_events_steps_black.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/update-events-steps-black.yml tools/patch_events_steps_black.py
+          git add events-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Events example light mode: black background for How Event Sign Rentals Work band"
+          git push origin HEAD:main
