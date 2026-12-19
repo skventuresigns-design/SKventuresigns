@@ -1,0 +1,31 @@
+name: Update Locations how to book light mode
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-locations-howto-light.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update Locations page
+        run: python3 tools/patch_locations_howto_light.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/update-locations-howto-light.yml tools/patch_locations_howto_light.py
+          git add Locations.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Locations: light mode How to Book card maroon with white step boxes"
+          git push origin HEAD:main
