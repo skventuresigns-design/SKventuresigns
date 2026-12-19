@@ -1,0 +1,31 @@
+name: Rename home Sales card
+
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-sales-card.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Rename the Sales card on the home page
+        run: python3 tools/patch_sales_card.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/rename-sales-card.yml tools/patch_sales_card.py
+          git add index.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Home page: rename Sales card to Sales & Rent to Own, one line on desktop, two on phones"
+          git push origin HEAD:main
