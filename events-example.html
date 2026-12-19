@@ -848,6 +848,26 @@
             transform: translateY(-2px);
             opacity: 1;
         }
+        /* Dark mode: band, box and CTA button colors */
+        .dark-mode .ex-band-maroon .ex-card { background-color: #000000; }
+        .dark-mode .ex-band-blue { background-color: #000000; }
+        .dark-mode .ex-band-light.ex-red-band { background-color: var(--sk-maroon); }
+        .dark-mode .ex-band-light.ex-red-band .ex-card { background-color: #000000; }
+        .dark-mode .ex-band-maroon.ex-black-band { background-color: #000000; }
+        .dark-mode .ex-band-maroon.ex-black-band .ex-faq details { background-color: var(--sk-maroon); }
+        .dark-mode .services-cta-section .ex-btn-primary,
+        .dark-mode .services-cta-section .ex-btn-outline {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        .dark-mode .services-cta-section .ex-btn-primary:hover,
+        .dark-mode .services-cta-section .ex-btn-outline:hover {
+            background-color: #000000;
+            border-color: #000000;
+            color: #ffffff;
+            opacity: 1;
+        }
         @media (max-width: 768px) {
             .ex-band { padding: 48px 0; }
         }
