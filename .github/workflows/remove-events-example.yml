@@ -1,0 +1,31 @@
+name: Delete old events example page
+
+on:
+  push:
+    paths:
+      - '.github/workflows/remove-events-example.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fix preview links to the live Events page
+        run: python3 tools/patch_remove_events_example.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/remove-events-example.yml tools/patch_remove_events_example.py events-example.html
+          git add sign-repair-example.html pixel-guide-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Remove old events-example.html and point preview links to events-and-fairs.html"
+          git push origin HEAD:main
