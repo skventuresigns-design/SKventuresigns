@@ -1,0 +1,31 @@
+name: Match FAQ style and close questions
+
+on:
+  push:
+    paths:
+      - '.github/workflows/match-faq-style.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update FAQ style on index and close questions on Events page
+        run: python3 tools/patch_index_faq_match.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/match-faq-style.yml tools/patch_index_faq_match.py
+          git add index.html events-and-fairs.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Home page FAQ matches Events page style; all FAQ questions start closed"
+          git push origin HEAD:main
