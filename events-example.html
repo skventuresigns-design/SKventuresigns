@@ -817,8 +817,11 @@
         body:not(.dark-mode) .ex-band-maroon .ex-card .ex-price small { color: #333333; }
         body:not(.dark-mode) .ex-band-maroon .ex-card p { color: #222222; }
         body:not(.dark-mode) .ex-band-maroon .ex-card a { color: #8a5a00; }
-        body:not(.dark-mode) .ex-band-blue { background-color: #000000; }
-        body:not(.dark-mode) .ex-band-blue .ex-h2 { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-blue { background-color: #ffffff; }
+        body:not(.dark-mode) .ex-band-blue .ex-h2 { color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-blue .ex-steps li { background-color: #000000; border-color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-blue .ex-steps h3 { color: #ffffff; }
+        body:not(.dark-mode) .ex-band-blue .ex-steps p { color: #ffffff; }
         body:not(.dark-mode) .ex-band-light.ex-red-band { background-color: var(--sk-maroon); color: #ffffff; }
         body:not(.dark-mode) .ex-band-light.ex-red-band .ex-h2 { color: var(--sk-gold); }
         body:not(.dark-mode) .ex-band-light.ex-red-band .ex-lead { color: #ffffff; }
@@ -827,6 +830,24 @@
         body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq details { background-color: #000000; border-color: var(--sk-gold); }
         body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq summary { color: #ffffff; }
         body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq .ex-answer { color: #ffffff; }
+        body:not(.dark-mode) .services-cta-section .ex-btn-primary {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        body:not(.dark-mode) .services-cta-section .ex-btn-outline {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        body:not(.dark-mode) .services-cta-section .ex-btn-primary:hover,
+        body:not(.dark-mode) .services-cta-section .ex-btn-outline:hover {
+            background-color: var(--sk-maroon);
+            border-color: var(--sk-maroon);
+            color: #ffffff;
+            transform: translateY(-2px);
+            opacity: 1;
+        }
         @media (max-width: 768px) {
             .ex-band { padding: 48px 0; }
         }
