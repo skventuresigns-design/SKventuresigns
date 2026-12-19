@@ -616,30 +616,30 @@
             .howto-steps { grid-template-columns: 1fr; }
             .howto-card { padding: 32px 18px; }
         }
-        /* How to Book card: black and white swap for light and dark mode */
+        /* How to Book card: light mode (maroon card, white step boxes) and dark mode */
         .howto-card {
-            background-color: #ffffff;
-            color: #111111;
+            background-color: var(--sk-maroon);
+            color: #ffffff;
             border: 2px solid var(--sk-gold);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
             transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
-        .howto-card .howto-kicker { color: var(--sk-maroon); }
-        .howto-card .howto-h2 { color: var(--sk-maroon); }
-        .howto-card .howto-lead { color: #222222; }
-        .howto-card .howto-lead a { color: #8a5a00 !important; }
+        .howto-card .howto-kicker { color: var(--sk-gold); }
+        .howto-card .howto-h2 { color: #ffffff; }
+        .howto-card .howto-lead { color: rgba(255, 255, 255, 0.9); }
+        .howto-card .howto-lead a { color: var(--sk-gold) !important; }
         .howto-card .howto-steps li {
-            background-color: #000000;
-            border-color: rgba(255, 198, 39, 0.55);
+            background-color: #ffffff;
+            border-color: rgba(255, 198, 39, 0.85);
         }
-        .howto-card .howto-steps h3 { color: #ffffff; }
-        .howto-card .howto-steps p { color: rgba(255, 255, 255, 0.88); }
+        .howto-card .howto-steps h3 { color: #111111; }
+        .howto-card .howto-steps p { color: rgba(0, 0, 0, 0.85); }
         .howto-card .howto-num { background-color: var(--sk-gold); color: var(--sk-maroon); }
-        .howto-card .howto-note { color: #222222; background-color: rgba(0, 0, 0, 0.06); }
-        .howto-card .howto-note strong { color: #8a5a00; }
+        .howto-card .howto-note { color: #ffffff; background-color: rgba(0, 0, 0, 0.2); }
+        .howto-card .howto-note strong { color: var(--sk-gold); }
         .howto-card .howto-btn-primary { background-color: var(--sk-gold); color: var(--sk-maroon); }
-        .howto-card .howto-btn-outline { border-color: var(--sk-maroon); color: var(--sk-maroon); }
-        .howto-card .howto-btn-outline:hover { background-color: var(--sk-maroon); color: #ffffff; }
+        .howto-card .howto-btn-outline { border-color: var(--sk-gold); color: var(--sk-gold); }
+        .howto-card .howto-btn-outline:hover { background-color: var(--sk-gold); color: var(--sk-maroon); }
 
         .dark-mode .howto-card {
             background-color: #000000;
