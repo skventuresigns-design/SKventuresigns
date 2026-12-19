@@ -1,4 +1,4 @@
-# Home page: change the "Sales" service card title to "Sales & Rent to Own".
+# Home page: change the "Digital Sign Sales w/ RTO Options" card title to "Sales & Rent to Own".
 #  - Desktop and tablet: keep the title on one line.
 #    The 4-column cards get narrow between 1024px and about 1364px, so the title
 #    font shrinks a little there to stay on one line.
@@ -19,7 +19,7 @@ assert s.count(OLD_CSS) == 1
 s = s.replace(OLD_CSS, NEW_CSS)
 
 # 2. Card title.
-OLD_H3 = "                    <h3>Sales</h3>\n"
+OLD_H3 = "                    <h3>Digital Sign Sales w/ RTO Options</h3>\n"
 NEW_H3 = '                    <h3 class="sales-title">Sales &amp;<br class="sales-break"> Rent to Own</h3>\n'
 assert s.count(OLD_H3) == 1
 s = s.replace(OLD_H3, NEW_H3)

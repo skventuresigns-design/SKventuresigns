@@ -18,7 +18,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Rename the Sales card on the home page
+      - name: Rename the Sales card title on the home page
         run: python3 tools/patch_sales_card.py
 
       - name: Commit and push
