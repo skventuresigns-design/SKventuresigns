@@ -806,6 +806,23 @@
         .ex-band-blue .ex-steps li { background: #ffffff; border-color: #ffffff; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
         .ex-band-blue .ex-steps h3 { color: var(--sk-maroon); }
         .ex-band-blue .ex-steps p { color: #222; }
+        /* Light mode only: Prices, Steps, What to Know and FAQ band colors */
+        body:not(.dark-mode) .ex-band-maroon .ex-card {
+            background-color: #ffffff;
+            border-color: var(--sk-gold);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+        }
+        body:not(.dark-mode) .ex-band-maroon .ex-card h3 { color: #b8860b; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card .ex-price { color: #111111; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card .ex-price small { color: #333333; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card p { color: #222222; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card a { color: #8a5a00; }
+        body:not(.dark-mode) .ex-band-blue { background-color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-blue .ex-h2 { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-light.ex-red-band { background-color: var(--sk-maroon); color: #ffffff; }
+        body:not(.dark-mode) .ex-band-light.ex-red-band .ex-h2 { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-light.ex-red-band .ex-lead { color: #ffffff; }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band { background-color: #000000; }
         @media (max-width: 768px) {
             .ex-band { padding: 48px 0; }
         }
@@ -1206,7 +1223,7 @@
         </div>
     </div>
 
-    <div class="ex-band ex-band-light">
+    <div class="ex-band ex-band-light ex-red-band">
         <div class="ex-inner">
             <section class="ex-section" id="what-to-know">
                 <h2 class="ex-h2">What to Know Before You Book</h2>
@@ -1232,7 +1249,7 @@
         </div>
     </div>
 
-    <div class="ex-band ex-band-maroon">
+    <div class="ex-band ex-band-maroon ex-black-band">
         <div class="ex-inner">
             <section class="ex-section" id="faq">
                 <h2 class="ex-h2">Events &amp; Fairs Questions</h2>
