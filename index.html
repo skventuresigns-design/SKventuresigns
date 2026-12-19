@@ -123,6 +123,13 @@
         .btn-outline { display: inline-block; padding: 12px 28px; border-radius: 9999px; font-weight: 700; text-decoration: none; color: var(--sk-maroon); border: 3px solid var(--sk-maroon); }
         .dark-mode .btn-outline { color: var(--sk-gold); border-color: var(--sk-gold); }
 
+        /* CTA section above the footer (matched to the Events page) */
+        .home-cta { background-color: rgb(69, 123, 157); transition: background-color 0.3s ease; }
+        .dark-mode .home-cta { background-color: rgb(0, 0, 255); }
+        .home-cta-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Open Sans', Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 14px; padding: 15px 30px; border-radius: 999px; text-decoration: none; background: var(--sk-gold); color: var(--sk-maroon); border: 2px solid var(--sk-gold); transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s; }
+        .home-cta-btn:hover { background: var(--sk-maroon); border-color: var(--sk-maroon); color: #ffffff; transform: translateY(-2px); }
+        .dark-mode .home-cta-btn:hover { background: #000000; border-color: #000000; color: #ffffff; }
+
         /* Service teaser cards (your white / gold pattern) */
         .svc-grid > .svc { display: flex; flex-direction: column; padding: 28px; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.2); background: #fff; color: #000; }
         .svc-grid > .svc:nth-child(even) { background: #DAA421; }
@@ -371,12 +378,9 @@
     <!-- 3. SERVICE TEASERS: each links to its own page or section (see anchors below) -->
     <section class="py-20 bg-[#3E0100]">
         <div class="main-container">
-            <!-- Tagline image now sits above the cards -->
-            <h2 class="text-4xl md:text-5xl text-center mt-16 mb-3" style="color:#FFC627;">What We Do</h2>
+            <h2 class="text-4xl md:text-5xl text-center mb-3" style="color:#FFC627;">What We Do</h2>
             <div class="gold-rule" style="margin: 0 auto 16px;"></div>
-            <p class="text-center text-white text-lg lg:whitespace-nowrap">Four ways S&amp;K Venture Signs helps you reach customers. Choose one to see the details.</p>
-            <br>
-            <br>
+            <p class="text-center text-white text-lg lg:whitespace-nowrap mb-20">Four ways S&amp;K Venture Signs helps you reach customers. Choose one to see the details.</p>
             <div class="svc-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div class="svc">
                     <!-- PHOTO PLACEHOLDER: swap the src for your own picture -->
@@ -407,9 +411,7 @@
                     <a class="more" href="./Services.html#repair">Get Sign Repair</a>
                 </div>
             </div>
-             <br>
-            <br>
-            <img src="./images/SK-tagline.png" alt="Digital sign advertising, rentals, sales, and repair" class="w-full max-w-[950px] mx-auto mb-12">
+            <img src="./images/SK-tagline.png" alt="Digital sign advertising, rentals, sales, and repair" class="w-full max-w-[950px] mx-auto mt-20">
         </div>
     </section>
 
@@ -475,11 +477,11 @@
     </section>
 
     <!-- 4. CALL TO ACTION -->
-    <section class="py-20 text-center text-white" style="background-color: rgb(69,123,157);">
+    <section class="py-20 text-center text-white home-cta">
         <div class="main-container">
             <h2 class="text-4xl md:text-6xl mb-6">Unlock Your Advertising Potential</h2>
             <p class="text-xl mb-10 max-w-3xl mx-auto">Ready to elevate your brand's visibility? Reach out to S&amp;K Venture Signs today for tailored digital solutions that meet your unique needs.</p>
-            <a href="mailto:Scott.Robinson@skventuresigns.com" class="inline-block bg-white text-blue-900 px-14 py-4 rounded-full font-black uppercase tracking-widest shadow-2xl border-4 border-blue-900">Request A Quote</a>
+            <a href="mailto:Scott.Robinson@skventuresigns.com" class="home-cta-btn">Request A Quote</a>
         </div>
     </section>
 </main>
