@@ -78,13 +78,18 @@ function loadSheetData() {
 window.addEventListener('DOMContentLoaded', () => {
     loadSheetData();
     
-    // Wire up mobile menu toggle safely if present on the page
-    const menuToggle = document.getElementById('menu-toggle');
-    if (menuToggle) {
+    // Wire up mobile menu toggle safely if present on the page.
+    // Replace the button with a clean copy first. Older page scripts also attach a
+    // menu toggle listener to this button. With both listeners a tap toggles the
+    // menu twice, so the menu never opens.
+    const oldToggle = document.getElementById('menu-toggle');
+    if (oldToggle) {
+        const menuToggle = oldToggle.cloneNode(true);
+        oldToggle.replaceWith(menuToggle);
         menuToggle.onclick = () => {
             const m = document.getElementById('mobile-menu');
             if (m) {
-                m.classList.toggle('hidden'); 
+                m.classList.toggle('hidden');
                 m.classList.toggle('flex');
             }
         };
