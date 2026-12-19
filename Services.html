@@ -584,7 +584,7 @@
         .services-cta-section {
             margin-top: 0;
             padding: 70px 20px;
-            background-color: rgb(33, 158, 188); /* Mapped explicitly to bright mode request */
+            background-color: rgb(69, 123, 157); /* Matched to index page CTA in light mode */
             border: none;
             text-align: center;
             transition: background-color 0.3s ease;
@@ -620,25 +620,32 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background-color: #ffffff;
-            color: rgb(2, 48, 71);
-            font-family: "Open Sans", sans-serif;
-            font-size: 16px;
+            font-family: 'Open Sans', Arial, sans-serif;
             font-weight: 700;
-            text-transform: none; /* Matched screenshot casing */
-            padding: 12px 30px;
-            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 14px;
+            padding: 15px 30px;
+            border-radius: 999px;
             text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-            border: none;
+            background: var(--sk-gold);
+            color: var(--sk-maroon);
+            border: 2px solid var(--sk-gold);
             cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
         }
 
         .cta-button:hover {
-            background-color: var(--sk-gold);
-            color: var(--sk-maroon);
-            transform: scale(1.05);
+            background: var(--sk-maroon);
+            border-color: var(--sk-maroon);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .cta-button:hover {
+            background: #000000;
+            border-color: #000000;
+            color: #ffffff;
         }
 
         /* -----------------------------------------------------------
@@ -948,12 +955,12 @@
                     Ready to repair what you worked so hard for? Reach out to S&K Ventures today to explore the options available to get Your signs working to their best ability. Contact us now to start revitalizing your Hard Earned Investment!
                 </p>
                 <!-- CTA Buttons properly trigger the Smart Action Modals like the footer -->
-               <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-    <a href="tel:8449074450" class="bg-[#FFC627] text-[#3E0100] font-bold uppercase text-sm py-4 px-8 rounded-full inline-flex items-center justify-center shadow-lg transition-transform hover:-translate-y-1 border-2 border-[#3E0100]">
+               <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="tel:8449074450" class="cta-button">
         <i data-lucide="phone" class="w-4 h-4 mr-2"></i> Call 844-907-4450
     </a>
 
-    <a href="mailto:Scott.Robinson@skventuresigns.com?subject=Maintenance%20Service%20Inquiry" class="bg-[#3E0100] text-[#FFC627] font-bold uppercase text-sm py-4 px-8 rounded-full inline-flex items-center justify-center shadow-lg transition-transform hover:-translate-y-1 border-2 border-[#FFC627]">
+    <a href="mailto:Scott.Robinson@skventuresigns.com?subject=Maintenance%20Service%20Inquiry" class="cta-button">
         <i data-lucide="mail" class="w-4 h-4 mr-2"></i> Email Us
     </a>
 </div>
