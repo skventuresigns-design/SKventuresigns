@@ -406,6 +406,27 @@
 
         /* Impact & Elevation Sections */
         .impact-section { background-color: var(--bg-primary); padding: 50px 20px; transition: background-color 0.3s; }
+        /* Regional Impact box: strong contrast in light and dark mode */
+        .impact-section .impact-box {
+            background-color: #000000;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+        .impact-section .impact-box h2,
+        .impact-section .impact-box p {
+            color: #ffffff;
+            opacity: 1;
+        }
+        .dark-mode .impact-section .impact-box {
+            background-color: #ffffff;
+            border-color: rgba(0, 0, 0, 0.3);
+            color: #000000;
+        }
+        .dark-mode .impact-section .impact-box h2,
+        .dark-mode .impact-section .impact-box p {
+            color: #000000;
+        }
         .elevation-section { background-color: var(--elevation-blue); color: white; padding: 80px 20px; text-align: center; transition: background-color 0.3s; }
         .dark-mode .elevation-section { background-color: #0000FF; }
         .elevation-h2 { font-family: 'Abril Fatface', cursive; font-size: 48px; margin-bottom: 20px; text-align: center; width: 100%; }
@@ -878,7 +899,7 @@
     <section class="impact-section px-6">
         <div class="max-w-[1400px] mx-auto">
             <!-- V10.15 Adaptive Dashed Box applied -->
-            <div class="p-8 md:p-14 adaptive-dashed-box rounded-[40px] text-center flex flex-col justify-center">
+            <div class="p-8 md:p-14 adaptive-dashed-box impact-box rounded-[40px] text-center flex flex-col justify-center">
                 <h2 class="text-[var(--text-primary)] font-bold italic uppercase text-2xl md:text-3xl mb-4 transition-colors">Regional High-Traffic Impact</h2>
                 <p class="text-[var(--text-primary)] opacity-80 text-[15px] font-medium leading-relaxed max-w-2xl mx-auto transition-colors">We analyze daily traffic patterns using the most accurate IDOT and regional data to ensure your message hits thousands of unique regional commuters every day.</p>
             </div>
