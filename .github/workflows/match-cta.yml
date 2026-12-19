@@ -1,0 +1,31 @@
+name: Match CTA section colors
+
+on:
+  push:
+    paths:
+      - '.github/workflows/match-cta.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Match CTA section colors on home and Events pages
+        run: python3 tools/patch_cta_match.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/match-cta.yml tools/patch_cta_match.py
+          git add index.html events-and-fairs.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Match CTA section colors and button on home and Events pages"
+          git push origin HEAD:main
