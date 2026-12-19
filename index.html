@@ -133,16 +133,12 @@
         .svc:nth-child(even) a.more { background: #023456; border-color: #fff; }
 
         /* FAQ */
-        .faq-item { background: #000000; border: 2px solid var(--sk-maroon); border-left: 8px solid var(--sk-maroon); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(62, 1, 0, 0.5); }
-        .faq-item summary { cursor: pointer; padding: 18px 56px 18px 22px; font-weight: 600; font-size: 17px; list-style: none; position: relative; color: var(--sk-gold); }
-        .dark-mode .faq-item summary { color: var(--sk-maroon); }
-        .faq-item summary::-webkit-details-marker { display: none; }
-        .faq-item summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 700; color: var(--sk-gold); }
-        .faq-item[open] summary::after { content: "\2212"; }
-        .faq-item p { padding: 0 22px 20px; margin: 0; font-size: 15px; line-height: 1.7; color: var(--sk-gold); }
-        .dark-mode .faq-item { background: #ffffff; border: 2px solid var(--sk-gold); border-left: 8px solid var(--sk-gold); box-shadow: 0 4px 16px rgba(255, 198, 39, 0.55); }
-        .dark-mode .faq-item summary::after { color: var(--sk-maroon); }
-        .dark-mode .faq-item p { color: var(--sk-maroon); }
+        .faq-item { background: #000000; border: 2px solid var(--sk-gold); border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
+        .faq-item summary { cursor: pointer; padding: 16px 22px; font-weight: 700; font-size: 16.5px; line-height: 1.45; color: #ffffff; }
+        .faq-item summary::marker { color: var(--sk-gold); }
+        .faq-item p { padding: 0 22px 18px; margin: 0; font-size: 15.5px; line-height: 1.7; color: #ffffff; }
+        .dark-mode .faq-item { background: var(--sk-maroon); border-color: rgba(255, 198, 39, 0.4); }
+        .dark-mode .faq-item p { color: rgba(255, 255, 255, 0.92); }
 
         /* Settings panel (Bright / Dark / outline) */
         .theme-toggle-wrapper { position: fixed; top: 140px; right: 20px; z-index: 1001; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
@@ -416,8 +412,7 @@
     <!-- FAQ: the same questions and answers are repeated in the FAQPage code in the head. Edit both together. -->
     <section class="py-20">
         <div class="main-container">
-            <h2 class="intro-title text-center mb-3" style="font-size: 38px;">Frequently Asked Questions</h2>
-            <div class="gold-rule" style="margin: 0 auto 36px;"></div>
+            <h2 class="intro-title text-center mb-3" style="font-size: 38px; margin-bottom: 36px;">Frequently Asked Questions</h2>
             <div class="max-w-5xl mx-auto">
                 <details class="faq-item">
                     <summary>What does S&amp;K Venture Signs do?</summary>
