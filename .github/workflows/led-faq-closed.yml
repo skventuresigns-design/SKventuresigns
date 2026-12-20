@@ -1,0 +1,31 @@
+name: Close top LED FAQ question
+
+on:
+  push:
+    paths:
+      - '.github/workflows/led-faq-closed.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Close the first LED FAQ question on page open
+        run: python3 tools/patch_led_faq_closed.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/led-faq-closed.yml tools/patch_led_faq_closed.py
+          git add led-signs-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "LED signs example: close the first FAQ question on page open"
+          git push origin HEAD:main
