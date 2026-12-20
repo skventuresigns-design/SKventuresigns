@@ -568,7 +568,7 @@
         .services-cta-section {
             margin-top: 0;
             padding: 70px 20px;
-            background-color: rgb(33, 158, 188); /* Mapped explicitly to bright mode request */
+            background-color: rgb(69, 123, 157); /* Same as the home page light mode */
             border: none;
             text-align: center;
             transition: background-color 0.3s ease;
@@ -772,6 +772,95 @@
         .ex-table td:first-child { font-weight: 700; color: var(--sk-gold); white-space: nowrap; }
         .ex-callout-draft { background: rgba(255, 198, 39, 0.14); border: 2px solid var(--sk-gold); border-radius: 16px; padding: 16px 22px; color: #fff; font-size: 15.5px; line-height: 1.7; max-width: 920px; margin: 0 auto 30px; text-align: left; }
         .ex-callout-draft strong { color: var(--sk-gold); }
+        /* ===== Light / dark bands (same as the Events page) ===== */
+        .ex-band { padding: 64px 0; }
+        .ex-band-light { background-color: #ffffff; color: #111; transition: background-color 0.3s ease, color 0.3s ease; }
+        .ex-band-maroon { background-color: var(--sk-maroon); color: #fff; }
+        .ex-band-blue { background-color: var(--sk-scott-blue); color: #fff; }
+        .dark-mode .ex-band-light { background-color: #1a1a1a; color: #fff; }
+        .ex-band-light .ex-h2 { color: var(--sk-maroon); }
+        .dark-mode .ex-band-light .ex-h2 { color: var(--sk-gold); }
+        .ex-band-light .ex-lead { color: #222; }
+        .dark-mode .ex-band-light .ex-lead { color: #fff; }
+        .ex-band-light .ex-kicker { color: #8a5a00; }
+        .dark-mode .ex-band-light .ex-kicker { color: var(--sk-gold); }
+        .ex-band-light .ex-card { background: #fff; border: 2px solid var(--sk-gold); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+        .ex-band-light .ex-card h3 { color: var(--sk-maroon); }
+        .ex-band-light .ex-card p { color: #222; }
+        .ex-band-light .ex-card a { color: #8a5a00; }
+        .dark-mode .ex-band-light .ex-card { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 198, 39, 0.5); box-shadow: none; }
+        .dark-mode .ex-band-light .ex-card h3 { color: var(--sk-gold); }
+        .dark-mode .ex-band-light .ex-card p { color: #fff; }
+        .dark-mode .ex-band-light .ex-card a { color: var(--sk-gold); }
+        .ex-band-light .ex-photo { background: #fafafa; border-color: var(--sk-gold); color: #333; }
+        .ex-band-light .ex-photo strong { color: #8a5a00; }
+        .dark-mode .ex-band-light .ex-photo { background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 198, 39, 0.75); color: rgba(255, 255, 255, 0.9); }
+        .dark-mode .ex-band-light .ex-photo strong { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-light .ex-note { background: #f4f4f4; border: 2px solid var(--sk-gold); color: #222; }
+        body:not(.dark-mode) .ex-band-light .ex-note strong { color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-maroon .ex-card {
+            background-color: #ffffff;
+            border-color: var(--sk-gold);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+        }
+        body:not(.dark-mode) .ex-band-maroon .ex-card h3 { color: #b8860b; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card p { color: #222222; }
+        body:not(.dark-mode) .ex-band-maroon .ex-card a { color: #8a5a00; }
+        body:not(.dark-mode) .ex-band-blue { background-color: #ffffff; }
+        body:not(.dark-mode) .ex-band-blue .ex-h2 { color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-blue .ex-card { background-color: #ffffff; border-color: var(--sk-gold); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+        body:not(.dark-mode) .ex-band-blue .ex-card h3 { color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-blue .ex-card p { color: #222222; }
+        body:not(.dark-mode) .ex-band-blue .ex-card a { color: #8a5a00; }
+        body:not(.dark-mode) .ex-band-light.ex-red-band { background-color: var(--sk-maroon); color: #ffffff; }
+        body:not(.dark-mode) .ex-band-light.ex-red-band .ex-h2 { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-light.ex-red-band .ex-lead { color: #ffffff; }
+        body:not(.dark-mode) .ex-band-light.ex-red-band .ex-kicker { color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band { background-color: #ffffff; }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-h2 { color: var(--sk-maroon); }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq details { background-color: #000000; border-color: var(--sk-gold); }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq summary { color: #ffffff; }
+        body:not(.dark-mode) .ex-band-maroon.ex-black-band .ex-faq .ex-answer { color: #ffffff; }
+        .dark-mode .ex-band-maroon .ex-card { background-color: #000000; }
+        .dark-mode .ex-band-blue { background-color: #000000; }
+        .dark-mode .ex-band-light.ex-red-band { background-color: var(--sk-maroon); }
+        .dark-mode .ex-band-light.ex-red-band .ex-card { background-color: #000000; }
+        .dark-mode .ex-band-maroon.ex-black-band { background-color: #000000; }
+        .dark-mode .ex-band-maroon.ex-black-band .ex-faq details { background-color: var(--sk-maroon); }
+        body:not(.dark-mode) .services-cta-section .ex-btn-primary {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        body:not(.dark-mode) .services-cta-section .ex-btn-outline {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        body:not(.dark-mode) .services-cta-section .ex-btn-primary:hover,
+        body:not(.dark-mode) .services-cta-section .ex-btn-outline:hover {
+            background-color: var(--sk-maroon);
+            border-color: var(--sk-maroon);
+            color: #ffffff;
+            transform: translateY(-2px);
+            opacity: 1;
+        }
+        .dark-mode .services-cta-section .ex-btn-primary,
+        .dark-mode .services-cta-section .ex-btn-outline {
+            background-color: var(--sk-gold);
+            border-color: var(--sk-gold);
+            color: var(--sk-maroon);
+        }
+        .dark-mode .services-cta-section .ex-btn-primary:hover,
+        .dark-mode .services-cta-section .ex-btn-outline:hover {
+            background-color: #000000;
+            border-color: #000000;
+            color: #ffffff;
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .ex-band { padding: 48px 0; }
+        }
         @media (max-width: 1024px) {
             .ex-grid-4, .ex-steps { grid-template-columns: repeat(2, 1fr); }
             .ex-split { grid-template-columns: 1fr; }
@@ -984,9 +1073,8 @@
         </div>
     </div>
 
-    <div class="services-content-wrapper">
+    <div class="ex-band ex-band-light">
         <div class="ex-inner">
-
             <section class="ex-section" id="led-signs">
                 <p class="ex-kicker">LED Signs for Sale</p>
                 <h2 class="ex-h2">A Bright Sign for Your Business</h2>
@@ -1006,7 +1094,11 @@
                 </div>
                 <p class="ex-note"><strong>Example note:</strong> The dashed boxes are photo spots. We will add Lecede product photos only after they give permission. The two photos shown are real signs from your website.</p>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-maroon">
+        <div class="ex-inner">
             <section class="ex-section" id="models">
                 <h2 class="ex-h2">Which Sign Is Right for You?</h2>
                 <p class="ex-lead">We sell two pixel pitches for businesses. The right one depends on where your sign will go and how far away people will see it.</p>
@@ -1026,7 +1118,11 @@
                 </div>
                 <p class="ex-note"><strong>What about P3.91?</strong> Our P3.91 panels are kept for our rental fleet (billboard trailers and event trailers). For purchase, we offer the P6.35 and P9.35 C-Series signs. Ask us if you have a special project. <strong>Not sure which pitch to pick?</strong> Tell us where the sign will go and how far away people will see it. We will help you choose.</p>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-blue">
+        <div class="ex-inner">
             <section class="ex-section" id="included">
                 <h2 class="ex-h2">What Is Included with Every Sign</h2>
                 <div class="ex-grid ex-grid-2">
@@ -1056,7 +1152,11 @@
                     </div>
                 </div>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-light ex-red-band">
+        <div class="ex-inner">
             <section class="ex-section" id="lease-or-rent-to-own">
                 <p class="ex-kicker">Lease or Rent to Own</p>
                 <h2 class="ex-h2">Lease or Rent to Own Your LED Sign</h2>
@@ -1077,7 +1177,11 @@
                 </blockquote>
                 <p class="ex-note center">All we ask is that you tell us what you are looking for and let us work with your budget. Down payments and terms depend on the plan you choose and your credit. Ask us for the details.</p>
             </section>
+        </div>
+    </div>
 
+    <div class="ex-band ex-band-maroon ex-black-band">
+        <div class="ex-inner">
             <section class="ex-section" id="faq">
                 <h2 class="ex-h2">LED Sign Questions</h2>
                 <div class="ex-faq">
@@ -1111,7 +1215,6 @@
                     </details>
                 </div>
             </section>
-
         </div>
     </div>
 
