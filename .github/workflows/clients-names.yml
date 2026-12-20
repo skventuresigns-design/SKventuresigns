@@ -1,0 +1,31 @@
+name: Fix client names on Clients page
+
+on:
+  push:
+    paths:
+      - '.github/workflows/clients-names.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fix client names from the updated sheet
+        run: python3 tools/patch_clients_names.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/clients-names.yml tools/patch_clients_names.py
+          git add Clients.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Clients page: fix JMS Trucking and Wabash Communications names from the sheet"
+          git push origin HEAD:main
