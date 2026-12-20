@@ -1,0 +1,31 @@
+name: Add office hours to Contact page
+
+on:
+  push:
+    paths:
+      - '.github/workflows/contact-hours.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add office hours card to Contact page
+        run: python3 tools/patch_contact_hours.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/contact-hours.yml tools/patch_contact_hours.py
+          git add Contact.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "Contact page: add visible office hours under the map"
+          git push origin HEAD:main
