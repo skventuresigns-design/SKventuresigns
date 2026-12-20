@@ -1,0 +1,31 @@
+name: Update LED signs example bands
+
+on:
+  push:
+    paths:
+      - '.github/workflows/led-bands.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add rotating light and dark bands to the LED signs example page
+        run: python3 tools/patch_led_bands.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/led-bands.yml tools/patch_led_bands.py
+          git add led-signs-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "LED signs example: rotating light and dark bands like the Events page"
+          git push origin HEAD:main
