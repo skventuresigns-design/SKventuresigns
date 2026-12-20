@@ -1,0 +1,31 @@
+name: Update LED signs example photos
+
+on:
+  push:
+    paths:
+      - '.github/workflows/led-photos.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Move Altamont photo to box 1 and sales photo to box 4
+        run: python3 tools/patch_led_photos.py
+
+      - name: Commit and push
+        run: |
+          git rm -q .github/workflows/led-photos.yml tools/patch_led_photos.py
+          git add led-signs-example.html
+          git config user.name "SK Signs Bot"
+          git config user.email "actions@github.com"
+          git commit -m "LED signs example: Altamont photo in box 1, American Legion photo in box 4"
+          git push origin HEAD:main
