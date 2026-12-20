@@ -431,7 +431,9 @@
         .dark-mode .elevation-section { background-color: #0000FF; }
         .elevation-h2 { font-family: 'Abril Fatface', cursive; font-size: 48px; margin-bottom: 20px; text-align: center; width: 100%; }
         .elevation-p { font-size: 18px; max-width: 800px; margin: 0 auto 30px; opacity: 0.9; text-align: center; }
-        .elevation-btn { background-color: white; color: var(--sk-scott-blue); padding: 15px 40px; border-radius: 100px; font-weight: 700; font-size: 14px; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; margin: 0 auto; }
+        .elevation-btn { background-color: var(--sk-gold); color: var(--sk-maroon); border: 2px solid var(--sk-gold); padding: 15px 30px; border-radius: 999px; font-family: 'Open Sans', Arial, sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s; margin: 0 auto; text-decoration: none; }
+        .elevation-btn:hover { background: var(--sk-maroon); border-color: var(--sk-maroon); color: #ffffff; transform: translateY(-2px); }
+        .dark-mode .elevation-btn:hover { background: #000000; border-color: #000000; color: #ffffff; }
 
         /* -----------------------------------------------------------
             FOOTER SYMMETRY (Exact 1:1 match with index.html)
@@ -698,6 +700,12 @@
         "postalCode": "62401",
         "addressCountry": "US"
       },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "39.11457835095375",
+        "longitude": "-88.54972547144253"
+      },
+      "openingHours": "Mo-Fr 10:00-19:00",
       "areaServed": [
         {
           "@type": "AdministrativeArea",
