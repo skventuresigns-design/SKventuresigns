@@ -402,6 +402,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const hasNoBanner = urlParams.get('nobanner') === 'true';
     const displayInterval = hasNoBanner ? 12000 : 10000;
+    const slotCount = hasNoBanner ? 20 : 24; // <-- NEW: signs 20 slots, TVs 24 slots
     const sidesMode = urlParams.get('sides') === '2'; // <-- NEW
     
     if (hasNoBanner) {
@@ -871,7 +872,7 @@ async function loadPlaylist(isBackgroundUpdate = false) {
         // Select the currently valid ad for each of the 20 positions.
         const parsedQueue = [];
 
-        for (let position = 1; position <= 20; position++) {
+        for (let position = 1; position <= slotCount; position++) { // <-- CHANGED: was 20
             const candidates = freshQueue
                 .filter(item => Number(item.position) === position)
                 .filter(item => {
