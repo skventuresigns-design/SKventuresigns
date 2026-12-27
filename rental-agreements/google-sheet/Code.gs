@@ -8,11 +8,19 @@
  *   Who has access: Anyone
  * Copy the Web App URL (ends with /exec) and paste it into the app's
  * "Google Sheet sync" dialog.
+ *
+ * Rows go into one tab per event year. The tab is named by the year of the
+ * agreement's Event Start date (for example "2027"). A missing year tab is
+ * created by itself with the header row.
  */
 
-var SHEET_NAME = 'Agreements';
+// Tab names of year tabs look like 2026, 2027, 2028.
+var YEAR_TAB_PATTERN = /^\d{4}$/;
 
-// Column order in the sheet. Do not rename these.
+// Older scripts used one tab with this name. It is still read and updated.
+var LEGACY_SHEET_NAME = 'Agreements';
+
+// Column order in every year tab. Do not rename these.
 var COLUMNS = [
   'id',
   'agreementNo', 'agreementDate', 'eventName', 'status',
@@ -24,12 +32,7 @@ var COLUMNS = [
   'createdAt', 'updatedAt'
 ];
 
-function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
+function ensureHeader_(sheet) {
   if (sheet.getLastRow() === 0) {
     // Force plain text so dates like 2026-07-17 stay as typed.
     sheet.getRange(1, 1, sheet.getMaxRows(), sheet.getMaxColumns()).setNumberFormat('@');
@@ -39,8 +42,37 @@ function getSheet_() {
   return sheet;
 }
 
-function readAll_() {
-  var sheet = getSheet_();
+function yearFor_(agreement) {
+  var text = agreement && agreement.termStart ? String(agreement.termStart) : '';
+  var m = /^(\d{4})-/.exec(text);
+  if (!m && agreement && agreement.agreementDate) {
+    m = /^(\d{4})-/.exec(String(agreement.agreementDate));
+  }
+  if (!m) m = [String(new Date().getFullYear())];
+  return m[1];
+}
+
+function getYearSheet_(year) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(year);
+  if (!sheet) sheet = ss.insertSheet(year);
+  return ensureHeader_(sheet);
+}
+
+function listYearSheets_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var result = [];
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    var name = sheets[i].getName();
+    if (YEAR_TAB_PATTERN.test(name) || name === LEGACY_SHEET_NAME) {
+      if (sheets[i].getLastRow() > 0) result.push(sheets[i]);
+    }
+  }
+  return result;
+}
+
+function readSheet_(sheet) {
   var values = sheet.getDataRange().getValues();
   if (values.length < 2) return [];
   var header = values[0];
@@ -65,15 +97,30 @@ function readAll_() {
   return result;
 }
 
-function findRow_(sheet, id) {
-  if (!id) return -1;
-  var lastRow = sheet.getLastRow();
-  if (lastRow < 2) return -1;
-  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  for (var i = 0; i < ids.length; i++) {
-    if (String(ids[i][0]) === String(id)) return i + 2;
+function readAll_() {
+  var sheets = listYearSheets_();
+  var result = [];
+  for (var i = 0; i < sheets.length; i++) {
+    result = result.concat(readSheet_(sheets[i]));
   }
-  return -1;
+  return result;
+}
+
+function findRowAnywhere_(id) {
+  if (!id) return null;
+  var sheets = listYearSheets_();
+  for (var s = 0; s < sheets.length; s++) {
+    var sheet = sheets[s];
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        return { sheet: sheet, rowNum: i + 2 };
+      }
+    }
+  }
+  return null;
 }
 
 function upsert_(agreement) {
@@ -81,14 +128,16 @@ function upsert_(agreement) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sheet = getSheet_();
-    var rowNum = findRow_(sheet, agreement.id);
+    var existing = findRowAnywhere_(agreement.id);
+    var sheet = existing ? existing.sheet : getYearSheet_(yearFor_(agreement));
+    ensureHeader_(sheet);
+    var rowNum = existing ? existing.rowNum : -1;
     var now = new Date().toISOString();
     var createdAt = agreement.createdAt || now;
     if (rowNum > 0) {
-      var existing = sheet.getRange(rowNum, 1, 1, COLUMNS.length).getValues()[0];
+      var current = sheet.getRange(rowNum, 1, 1, COLUMNS.length).getValues()[0];
       var createdPos = COLUMNS.indexOf('createdAt');
-      if (createdPos >= 0 && existing[createdPos]) createdAt = String(existing[createdPos]);
+      if (createdPos >= 0 && current[createdPos]) createdAt = String(current[createdPos]);
     }
     agreement.createdAt = createdAt;
     agreement.updatedAt = now;
@@ -113,9 +162,8 @@ function delete_(id) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sheet = getSheet_();
-    var rowNum = findRow_(sheet, id);
-    if (rowNum > 0) sheet.deleteRow(rowNum);
+    var existing = findRowAnywhere_(id);
+    if (existing && existing.rowNum > 0) existing.sheet.deleteRow(existing.rowNum);
   } finally {
     lock.releaseLock();
   }
