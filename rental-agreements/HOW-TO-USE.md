@@ -9,7 +9,7 @@ It keeps your Digital Sign Rental Agreement in one place. You fill in one form. 
 - saves the agreement in a list, so you can see every renter at one time,
 - uses the same standard agreement text every time,
 - makes a PDF you can send to the renter,
-- can put each saved agreement as a new row in a Google Sheet.
+- can put each saved agreement as a new row in a Google Sheet, in a tab for the event year.
 
 ## Open the app
 
@@ -101,7 +101,7 @@ Follow the steps in [GOOGLE-SHEET-SETUP.md](GOOGLE-SHEET-SETUP.md). It takes abo
 After you connect:
 
 - The label at the top turns green and says **Google Sheet connected**.
-- Each saved agreement goes to a new row in the **Agreements** tab.
+- Each saved agreement goes to a new row in a tab named for the event year, for example **2027**. The tab is created by itself.
 - An edit updates the same row.
 - A delete removes the row.
 - With no internet, the app saves on the device. The row shows "not synced". Open the Agreements page when you have internet again to sync.
