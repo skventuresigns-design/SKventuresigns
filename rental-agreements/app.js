@@ -411,7 +411,6 @@
     return (
       LETTERHEAD_HTML +
       "<h1>Digital Sign Rental Agreement</h1>" +
-      '<div class="doc-meta">' + esc(a.agreementNo || "") + (a.eventName ? " \u00b7 " + esc(a.eventName) : "") + "</div>" +
 
       "<p>This Agreement is entered into on <strong>" + fmtDate(a.agreementDate) + "</strong>, between <strong>" +
         esc(a.renterName || "____________") + '</strong> ("Renter") and <strong>' + esc(OWNER_NAME) + '</strong> ("Owner").</p>' +
