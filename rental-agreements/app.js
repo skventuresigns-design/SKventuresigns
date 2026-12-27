@@ -387,12 +387,6 @@
   }
 
   function buildAgreementHTML(a) {
-    const contactBits = [];
-    if (a.renterContact) contactBits.push("Contact: " + esc(a.renterContact));
-    if (a.renterPhone) contactBits.push("Phone: " + esc(a.renterPhone));
-    if (a.renterEmail) contactBits.push("Email: " + esc(a.renterEmail));
-    if (a.renterAddress) contactBits.push("Address: " + esc(a.renterAddress));
-
     const days = termDays(a.termStart, a.termEnd);
     const termText = (days ? esc(days) + (days === "1" ? " Day" : " Days") + " " : "") +
       "(" + fmtDate(a.termStart) + " \u2013 " + fmtDate(a.termEnd) + ")";
@@ -414,7 +408,6 @@
 
       "<p>This Agreement is entered into on <strong>" + fmtDate(a.agreementDate) + "</strong>, between <strong>" +
         esc(a.renterName || "____________") + '</strong> ("Renter") and <strong>' + esc(OWNER_NAME) + '</strong> ("Owner").</p>' +
-      (contactBits.length ? '<p class="contact-line">' + contactBits.join(" &nbsp;|&nbsp; ") + "</p>" : "") +
 
       "<h2>1. Rental Details</h2><ul>" +
         bullet("Rental Site", a.rentalSite) +
