@@ -5,24 +5,8 @@
   const SYNC_URL_KEY = "sk_rental_sync_url";
   const OWNER_NAME = "S & K Ventures, Inc dba S & K Venture Signs";
 
-  // The top of the letterhead is the S & K Venture Signs logo image from the main website.
-  // CSS crops off the black rule on that image; the page draws its own rule under the address row.
-  const LETTERHEAD_TOP_URL = "https://skventuresigns.com/images/S%26K-Sign-Black.png";
-  const LETTERHEAD_SHIELD =
-    '<svg class="letterhead-shield" viewBox="0 0 60 72" role="img" aria-label="S &amp; K Ventures shield">' +
-      '<path d="M30 2 L56 10 V35 C56 53 44 64 30 70 C16 64 4 53 4 35 V10 Z" fill="#141414" stroke="#c99a1e" stroke-width="3"/>' +
-      '<text x="30" y="39" text-anchor="middle" font-family="Georgia, serif" font-size="23" font-weight="bold" fill="#e2b02a">S&amp;K</text>' +
-      '<text x="30" y="54" text-anchor="middle" font-family="Georgia, serif" font-size="9" font-weight="bold" fill="#e2b02a">VENTURES</text>' +
-    '</svg>';
-  const LETTERHEAD_HTML =
-    '<div class="letterhead">' +
-      '<div class="letterhead-top"><img src="' + LETTERHEAD_TOP_URL + '" alt="S &amp; K Venture Signs"></div>' +
-      '<div class="letterhead-address">' +
-        '<span>607 W Clark Ave, Effingham, IL 62401</span>' +
-        LETTERHEAD_SHIELD +
-        '<span>S &amp; K Ventures, Inc</span>' +
-      '</div>' +
-    '</div>';
+  // Company letterhead image. One PNG with logo, address row and bottom rule.
+  const LETTERHEAD_HTML = '<img class="letterhead" src="letterhead.png" alt="S &amp; K Venture Signs — 607 W Clark Ave, Effingham, IL 62401">';
 
   const FIELDS = [
     "agreementNo", "agreementDate", "eventName", "status",
