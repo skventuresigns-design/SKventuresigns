@@ -1,7 +1,8 @@
 :root {
-  --navy: #143253;
-  --navy-dark: #0d2238;
+  --navy: #000000;
+  --navy-dark: #1a1a1a;
   --accent: #c8102e;
+  --gold: #FFC627;
   --bg: #f2f4f7;
   --card: #ffffff;
   --line: #d7dde5;
@@ -28,19 +29,12 @@ body {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 24px;
-  background: var(--navy);
+  background: #000;
   color: #fff;
   flex-wrap: wrap;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: var(--accent);
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
+.brand-logo { display: block; height: 44px; width: auto; }
 .brand-name { font-weight: 600; }
 .nav { display: flex; gap: 8px; }
 .nav-btn {
@@ -53,7 +47,8 @@ body {
   font-size: 14px;
 }
 .nav-btn.active { background: rgba(255,255,255,0.18); }
-.nav-btn.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.nav-btn.primary { background: var(--gold); border-color: var(--gold); color: #000; font-weight: 700; }
+.nav-btn.primary:hover { background: #DAA421; border-color: #DAA421; }
 
 /* Layout */
 main { padding: 24px; max-width: 1280px; margin: 0 auto; }
@@ -272,6 +267,7 @@ dialog.dlg h2 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
 /* Print */
 @media (max-width: 720px) {
   .app-header { padding: 10px 14px; gap: 8px; }
+  .brand-logo { height: 36px; }
   .brand-name { font-size: 13px; }
   .nav { width: 100%; gap: 6px; flex-wrap: wrap; }
   .nav-btn { padding: 8px 10px; font-size: 13px; flex: 1 1 auto; text-align: center; justify-content: center; }
