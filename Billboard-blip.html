@@ -1242,11 +1242,13 @@ function startBillboardConnectionMonitor() {
         return !!(item && item.blipSlot);
     }
 
-    async function blipRequestFlip(idx) { // <-- NEW
+    async function blipRequestFlip(idx, startMs) { // <-- NEW
         if (blipAsk[idx]) return;
         blipAsk[idx] = { state: 'asking', flip: null };
         try {
-            const res = await fetch(BLIP_BRIDGE + '?path=player/ask&site=' + encodeURIComponent(BLIP_SIGN_ID), { cache: 'no-store' });
+            let askUrl = BLIP_BRIDGE + '?path=player/ask&site=' + encodeURIComponent(BLIP_SIGN_ID); // <-- NEW
+            if (startMs) askUrl += '&start=' + encodeURIComponent(new Date(startMs).toISOString()); // <-- NEW: send the slot start time
+            const res = await fetch(askUrl, { cache: 'no-store' }); // <-- CHANGED: use askUrl
             const data = await res.json();
             if (!data || data.ok !== true || !data.flip) {
                 blipAsk[idx] = { state: 'none', flip: null };
@@ -1272,12 +1274,13 @@ function startBillboardConnectionMonitor() {
     function blipCheckUpcoming() { // <-- NEW
         const n = currentAdQueue.length;
         if (!n) return;
+        const baseMs = Date.parse(lastRotationAt || '') || Date.now(); // <-- NEW: time the current slide started
         for (let k = 1; k <= 3; k++) {
             if (k * displayInterval > BLIP_LEAD_MS + 500) break;
             const idx = (currentAdIndex + k) % n;
             const item = currentAdQueue[idx];
             if (item && item.type === 'video') break; // play length is not known, so stop looking ahead
-            if (blipIsSlot(item) && !blipAsk[idx]) blipRequestFlip(idx);
+            if (blipIsSlot(item) && !blipAsk[idx]) blipRequestFlip(idx, baseMs + k * displayInterval); // <-- NEW: slot start time
         }
     }
 
