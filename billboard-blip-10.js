@@ -41,7 +41,7 @@
             const layouts = [
                 { logo: 1, phone: 2, info: 3 },
                 { logo: 2, phone: 3, info: 1 },
-                { logo: 1, phone: 3, info: 2 },
+                { logo: 3, phone: 1, info: 2 },
                 { logo: 3, phone: 2, info: 1 },
                 { logo: 2, phone: 1, info: 3 },
                 { logo: 1, phone: 3, info: 2 }
