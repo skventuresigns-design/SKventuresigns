@@ -1,0 +1,98 @@
+
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: hidden !important;
+        background: #000000 !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        touch-action: none !important;
+        overscroll-behavior: none !important;
+        cursor: none !important;
+    }
+
+    #sk-billboard-root-container {
+        --bb-bottom-bg: #3E0100;
+        --bb-text: #ffffff; 
+        --bb-border: rgba(255, 255, 255, 0.2);
+        --bar-height: clamp(70px, 11vh, 130px);
+        --sk-yellow: #FAC429;
+        
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        position: absolute !important;
+        inset: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #000000 !important;
+        font-family: 'Arial Black', Gadget, sans-serif !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        z-index: 1 !important;
+    }
+
+    #sk-billboard-root-container.dark-mode {
+        --bb-bottom-bg: #220000;
+        --bb-text: #ffffff;
+        --bb-border: rgba(255, 255, 255, 0.1);
+    }
+
+    #ghost-back-btn, #fullscreen-toggle-btn {
+        position: absolute !important;
+        top: 25px !important;
+        z-index: 2000 !important;
+        background: rgba(0, 0, 0, 0.85) !important;
+        color: var(--sk-yellow) !important;
+        padding: 10px 22px !important;
+        border-radius: 50px !important;
+        border: 2px solid var(--sk-yellow) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        text-decoration: none !important;
+        font-weight: 800 !important;
+        font-size: 13px !important;
+        text-transform: uppercase !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
+        box-sizing: border-box !important;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease !important;
+        cursor: pointer !important;
+    }
+
+    #ghost-back-btn { left: 25px !important; }
+    #fullscreen-toggle-btn { right: 25px !important; }
+    #ghost-back-btn.active, #fullscreen-toggle-btn.active { opacity: 1; visibility: visible; }
+
+    #landscape-lock {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #3E0100 !important;
+        z-index: 3000 !important;
+        display: none;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        color: var(--sk-yellow) !important;
+        text-align: center !important;
+    }
+
+    @media screen and (orientation: portrait) and (max-width: 1024px) {
+        #landscape-lock { display: flex !important; }
+    }
+
+    #sk-billboard-display {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: #000000 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
