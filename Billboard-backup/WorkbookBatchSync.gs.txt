@@ -6,7 +6,7 @@
  * 1) runWorkbookBatchPreview() — reads workbook + Firestore only.
  * 2) runWorkbookBatchApply() — shows a confirmation dialog, then writes IDs.
  *
- * Scans positions 1–20 (sheet rows 2–21) in every Playlist Enabled location.
+ * Scans positions 1–24 (sheet rows 2–25) in every Playlist Enabled location.
  * Does not publish playlists, change ad active flags, or touch player files.
  */
 
@@ -46,7 +46,7 @@ function runWorkbookBatchApply() {
     'Contract IDs to write: ' + plan.contractAssignments.length,
     'Rows skipped for review: ' + plan.issues.length,
     '',
-    'This will create permanent IDs in development Firestore and write IDs to this workbook.',
+    'This will create permanent IDs in Production Firestore and write IDs to this workbook.',
     'It will NOT publish playlists or change live signs.'
   ].join('\n');
   const answer = SpreadsheetApp.getUi().alert('Confirm workbook batch', summary + '\n\nContinue?', SpreadsheetApp.getUi().ButtonSet.YES_NO);
@@ -170,8 +170,8 @@ function buildWorkbookBatchPlan_() {
       const adType = String(r[13] || '').trim();
       if (!name && !assetUrl) return;
       plan.rowsReviewed++;
-      if (!Number.isInteger(position) || position < 1 || position > 20) {
-        plan.issues.push({tab, row, message:'Position must be a whole number from 1 to 20.'}); return;
+      if (!Number.isInteger(position) || position < 1 || position > 24) {
+        plan.issues.push({tab, row, message:'Position must be a whole number from 1 to 24.'}); return; // <-- CHANGED: message said 20
       }
       // Blip rows have no URL and need no Ad ID or contract. Skip them here. // <-- NEW
       if (adType === 'Blip') return; // <-- NEW
@@ -430,6 +430,43 @@ function workbookBatchBottomRow_(sh) {
 }
 
 /**
+ * Reads the optional "TV Hours" block below the Bottom Row marker.
+ * Column B has the label and the day names; column C has the hours.
+ * Returns null when the tab has no block (that location counts 24/7).
+ */
+function workbookBatchReadTvHours_(sh, bottomRow) { // <-- NEW
+  const last = sh.getLastRow(); // <-- NEW
+  if (last <= bottomRow) return null; // <-- NEW
+ // <-- NEW
+  const cells = sh.getRange(bottomRow + 1, 2, last - bottomRow, 2).getDisplayValues(); // <-- NEW
+  let start = -1; // <-- NEW
+  for (let i = 0; i < cells.length; i++) { // <-- NEW
+    if (String(cells[i][0]).trim().toLowerCase() === 'tv hours') { start = i; break; } // <-- NEW
+  } // <-- NEW
+  if (start === -1) return null; // <-- NEW
+ // <-- NEW
+  const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']; // <-- NEW
+  const hours = {}; // <-- NEW
+  dayKeys.forEach(k => { hours[k] = 'closed'; }); // <-- NEW
+ // <-- NEW
+  for (let i = start + 1; i < Math.min(cells.length, start + 11); i++) { // <-- NEW
+    const day = String(cells[i][0]).trim().toLowerCase().slice(0, 3); // <-- NEW
+    if (!dayKeys.includes(day)) continue; // <-- NEW
+    const value = String(cells[i][1]).trim().toLowerCase(); // <-- NEW
+    if (!value) continue; // <-- NEW
+    if (!/^(24h|closed|\d{1,2}:\d{2}-\d{1,2}:\d{2})$/.test(value)) { // <-- NEW
+      throw new Error('Tab "' + sh.getName() + '": hours for ' + day + ' look wrong: "' + value + '". Use 07:00-22:00, 24h, or closed.'); // <-- NEW
+    } // <-- NEW
+    hours[day] = value; // <-- NEW
+  } // <-- NEW
+  return hours; // <-- NEW
+} // <-- NEW
+
+
+
+
+
+/**
  * Saves each enabled location's playlist to Firestore (collection "playlists").
  * TEST ONLY: does not touch GitHub, playlist-test.json, or any kiosk.
  * Uses the same row rules as publishAllLocationsToGitHub, reading down to the "Bottom Row" marker.
@@ -502,6 +539,8 @@ function buildFirestorePlaylists_() {
       throw new Error('Tab "' + tabName + '": could not find the "Bottom Row" marker (or there are no ad rows above it).');
     }
 
+    const tvHours = workbookBatchReadTvHours_(sheet, bottomRow);
+
     const rows = sheet.getRange(1, 1, bottomRow - 1, sheet.getLastColumn()).getValues();
     const h = rows[0].map(x => String(x).trim().toLowerCase());
     const col = {
@@ -531,7 +570,7 @@ function buildFirestorePlaylists_() {
       const adType = col.adType === -1 ? '' : String(r[col.adType] || '').trim(); // <-- NEW
       const isBlip = adType.toLowerCase() === 'blip'; // <-- NEW: a Blip row needs no picture link
 
-      if (!Number.isInteger(position) || position < 1 || position > 20 ||
+      if (!Number.isInteger(position) || position < 1 || position > 24 ||
           !['active', 'true', 'yes', '1'].includes(status)) {
         return;
       }
@@ -560,6 +599,7 @@ function buildFirestorePlaylists_() {
         locationId: { stringValue: locationId },
         updatedAt: { timestampValue: new Date().toISOString() },
         reportingEnabled: { booleanValue: yes.includes(String(row[reportingIdx] || '').trim().toLowerCase()) },
+        hoursJson: { stringValue: tvHours ? JSON.stringify(tvHours) : '' },
         ads: { arrayValue: { values: ads } }
       }
     });
@@ -577,3 +617,252 @@ function playlistDateString_(value) {
   }
   return String(value).trim();
 }
+
+/**
+ * Builds the "Advertiser Directory" tab: one row per advertiser (contract),
+ * each item in its own cell. Reads Firestore and the location tabs only.
+ * Changes nothing except the Advertiser Directory tab.
+ */
+function refreshAdvertiserDirectory() { // <-- NEW
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); // <-- NEW
+  const MAX_ADS = 6; // <-- NEW
+
+  try { // <-- NEW
+    const lm = ss.getSheetByName('Location Management'); // <-- NEW
+    if (!lm) throw new Error('Missing Location Management tab.'); // <-- NEW
+    const lmLast = lm.getLastRow(); // <-- NEW
+    const locRows = lm.getRange(2, 1, Math.max(1, lmLast - 1), 11).getValues(); // <-- NEW
+
+    // Every location that has a tab.
+    const locations = []; // <-- NEW
+    locRows.forEach(lr => { // <-- NEW
+      const id = String(lr[0] || '').trim().toLowerCase(); // <-- NEW
+      const tab = String(lr[10] || '').trim(); // <-- NEW
+      if (!id || !tab || !ss.getSheetByName(tab)) return; // <-- NEW
+      locations.push({ id: id, name: String(lr[1] || id).trim(), tab: tab }); // <-- NEW
+    }); // <-- NEW
+
+    // What is on the tabs right now: which ads and locations belong to each contract.
+    const adsByContract = {}; // <-- NEW
+    const locsByContract = {}; // <-- NEW
+    const adIdsWithContract = {}; // <-- NEW
+
+    locations.forEach((loc, li) => { // <-- NEW
+      const sh = ss.getSheetByName(loc.tab); // <-- NEW
+      const bottomRow = workbookBatchBottomRow_(sh); // <-- NEW
+      if (bottomRow < 3) return; // <-- NEW
+      const rows = sh.getRange(2, 1, bottomRow - 2, 12).getValues(); // <-- NEW
+      rows.forEach(r => { // <-- NEW
+        const adId = String(r[10] || '').trim(); // <-- NEW
+        const contractId = String(r[11] || '').trim(); // <-- NEW
+        if (!contractId) return; // <-- NEW
+        if (!locsByContract[contractId]) locsByContract[contractId] = {}; // <-- NEW
+        locsByContract[contractId][li] = true; // <-- NEW
+        if (adId) { // <-- NEW
+          if (!adsByContract[contractId]) adsByContract[contractId] = []; // <-- NEW
+          if (adsByContract[contractId].indexOf(adId) === -1) adsByContract[contractId].push(adId); // <-- NEW
+          adIdsWithContract[adId] = true; // <-- NEW
+        } // <-- NEW
+      }); // <-- NEW
+    }); // <-- NEW
+
+    // Everything Firestore remembers.
+    const adInfo = {}; // <-- NEW
+    const adDocs = workbookBatchListFirestore_('ads'); // <-- NEW
+    adDocs.forEach(d => { // <-- NEW
+      const f = d.fields || {}; // <-- NEW
+      adInfo[workbookBatchDocId_(d.name)] = { // <-- NEW
+        name: workbookBatchString_(f.advertiserName), // <-- NEW
+        file: workbookBatchString_(f.imageFilename) // <-- NEW
+      }; // <-- NEW
+    }); // <-- NEW
+
+    const contracts = workbookBatchListFirestore_('contracts').map(d => { // <-- NEW
+      const f = d.fields || {}; // <-- NEW
+      const created = (f.createdAt && f.createdAt.timestampValue) // <-- NEW
+        ? Utilities.formatDate(new Date(f.createdAt.timestampValue), Session.getScriptTimeZone(), 'yyyy-MM-dd') // <-- NEW
+        : ''; // <-- NEW
+      return { // <-- NEW
+        id: workbookBatchDocId_(d.name), // <-- NEW
+        name: workbookBatchString_(f.advertiserName), // <-- NEW
+        authorized: (f.playbackAuthorized && f.playbackAuthorized.booleanValue === true) ? 'YES' : 'NO', // <-- NEW
+        created: created // <-- NEW
+      }; // <-- NEW
+    }); // <-- NEW
+    contracts.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())); // <-- NEW
+
+    // Table layout.
+    const width = 4 + (MAX_ADS * 2) + locations.length; // <-- NEW
+    const pad = row => { while (row.length < width) row.push(''); return row; }; // <-- NEW
+
+    const header = ['Contract ID', 'Advertiser', 'Authorized', 'Created']; // <-- NEW
+    for (let i = 1; i <= MAX_ADS; i++) header.push('Ad ' + i + ' ID', 'Ad ' + i + ' Image'); // <-- NEW
+    locations.forEach(loc => header.push(loc.name)); // <-- NEW
+    const out = [header]; // <-- NEW
+
+    contracts.forEach(c => { // <-- NEW
+      const adIds = (adsByContract[c.id] || []).slice().sort(); // <-- NEW
+      if (adIds.length > MAX_ADS) { // <-- NEW
+        throw new Error(c.name + ' (' + c.id + ') has ' + adIds.length + ' ads on the tabs; the directory holds ' + MAX_ADS + '. Nothing was written.'); // <-- NEW
+      } // <-- NEW
+      const row = [c.id, c.name, c.authorized, c.created]; // <-- NEW
+      for (let i = 0; i < MAX_ADS; i++) { // <-- NEW
+        const id = adIds[i] || ''; // <-- NEW
+        row.push(id, id ? ((adInfo[id] || {}).file || '') : ''); // <-- NEW
+      } // <-- NEW
+      locations.forEach((loc, li) => row.push((locsByContract[c.id] && locsByContract[c.id][li]) ? 'X' : '')); // <-- NEW
+      out.push(pad(row)); // <-- NEW
+    }); // <-- NEW
+
+    // Old ads that no contract on any tab points to.
+    const orphans = Object.keys(adInfo).filter(id => !adIdsWithContract[id]); // <-- NEW
+    orphans.sort((a, b) => adInfo[a].name.toLowerCase().localeCompare(adInfo[b].name.toLowerCase())); // <-- NEW
+    if (orphans.length) { // <-- NEW
+      out.push(pad(['ADS WITH NO CONTRACT ON ANY TAB'])); // <-- NEW
+      orphans.forEach(id => out.push(pad(['', adInfo[id].name, '', '', id, adInfo[id].file]))); // <-- NEW
+    } // <-- NEW
+
+    // Write the tab.
+    const sheet = ss.getSheetByName('Advertiser Directory') || ss.insertSheet('Advertiser Directory'); // <-- NEW
+    sheet.clear(); // <-- NEW
+    if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns()); // <-- NEW
+    if (sheet.getMaxRows() < out.length) sheet.insertRowsAfter(sheet.getMaxRows(), out.length - sheet.getMaxRows()); // <-- NEW
+    sheet.getRange(1, 1, out.length, width).setValues(out); // <-- NEW
+    sheet.getRange(1, 1, 1, width).setFontWeight('bold'); // <-- NEW
+    sheet.setFrozenRows(1); // <-- NEW
+    sheet.setFrozenColumns(2); // <-- NEW
+
+    ss.toast(contracts.length + ' advertisers and ' + orphans.length + ' older ads listed.', 'Advertiser Directory Refreshed', 8); // <-- NEW
+  } catch (error) { // <-- NEW
+    SpreadsheetApp.getUi().alert('Advertiser Directory stopped', error.message, SpreadsheetApp.getUi().ButtonSet.OK); // <-- NEW
+  } // <-- NEW
+} // <-- NEW
+
+
+/**
+ * Builds the "Plays by Day" tab: one row per ad per location,
+ * plays for each of the last 7 days (today first).
+ * Reads Firestore only; changes nothing except the Plays by Day tab.
+ */
+function refreshPlaysByDay() { // <-- NEW
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); // <-- NEW
+  const DAYS = 7; // <-- NEW
+  const tz = Session.getScriptTimeZone(); // <-- NEW
+
+  try { // <-- NEW
+    // The last 14 calendar days in the sheet's time zone, today first.
+    const dayKeys = []; // <-- NEW
+    for (let i = 0; i < DAYS; i++) { // <-- NEW
+      dayKeys.push(Utilities.formatDate(new Date(Date.now() - i * 86400000), tz, 'yyyy-MM-dd')); // <-- NEW
+    } // <-- NEW
+
+    // Ask for one extra day so the oldest day is complete; extras are ignored below.
+    const since = new Date(Date.now() - (DAYS + 1) * 86400000).toISOString(); // <-- NEW
+    const docs = workbookBatchQueryHourly_(since); // <-- NEW
+
+    // Add up plays per ad per location per day.
+    const rowsByKey = {}; // <-- NEW
+    docs.forEach(d => { // <-- NEW
+      const f = d.fields || {}; // <-- NEW
+      const ts = f.hourStart && f.hourStart.timestampValue; // <-- NEW
+      if (!ts) return; // <-- NEW
+      const dayIndex = dayKeys.indexOf(Utilities.formatDate(new Date(ts), tz, 'yyyy-MM-dd')); // <-- NEW
+      if (dayIndex === -1) return; // <-- NEW
+
+      const locationId = workbookBatchString_(f.locationId); // <-- NEW
+      const adId = workbookBatchString_(f.adId); // <-- NEW
+      const contractId = workbookBatchString_(f.contractId); // <-- NEW
+      const key = locationId + '|' + adId + '|' + contractId; // <-- NEW
+
+      if (!rowsByKey[key]) { // <-- NEW
+        rowsByKey[key] = { // <-- NEW
+          advertiser: workbookBatchString_(f.advertiserName), // <-- NEW
+          contractId: contractId, // <-- NEW
+          adId: adId, // <-- NEW
+          location: locationId, // <-- NEW
+          days: new Array(DAYS).fill(0) // <-- NEW
+        }; // <-- NEW
+      } // <-- NEW
+      rowsByKey[key].days[dayIndex] += Number((f.plays && f.plays.integerValue) || 0); // <-- NEW
+    }); // <-- NEW
+
+    const rows = Object.keys(rowsByKey).map(k => rowsByKey[k]); // <-- NEW
+    rows.sort((a, b) => // <-- NEW
+      a.advertiser.toLowerCase().localeCompare(b.advertiser.toLowerCase()) || // <-- NEW
+      a.location.localeCompare(b.location) || // <-- NEW
+      a.adId.localeCompare(b.adId)); // <-- NEW
+
+    // Table layout.
+    const width = 4 + DAYS + 1; // <-- NEW
+    const out = [['Advertiser', 'Contract ID', 'Ad ID', 'Location'].concat(dayKeys, ['Total'])]; // <-- NEW
+    const dayTotals = new Array(DAYS).fill(0); // <-- NEW
+
+    rows.forEach(r => { // <-- NEW
+      let total = 0; // <-- NEW
+      r.days.forEach((n, i) => { total += n; dayTotals[i] += n; }); // <-- NEW
+      out.push([r.advertiser, r.contractId, r.adId, r.location].concat(r.days, [total])); // <-- NEW
+    }); // <-- NEW
+
+    const grand = dayTotals.reduce((s, n) => s + n, 0); // <-- NEW
+    out.push(['ALL ADS', '', '', ''].concat(dayTotals, [grand])); // <-- NEW
+
+    // Write the tab.
+    const sheet = ss.getSheetByName('Plays by Day') || ss.insertSheet('Plays by Day'); // <-- NEW
+    sheet.clear(); // <-- NEW
+    if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns()); // <-- NEW
+    if (sheet.getMaxRows() < out.length) sheet.insertRowsAfter(sheet.getMaxRows(), out.length - sheet.getMaxRows()); // <-- NEW
+    sheet.getRange(1, 1, out.length, width).setValues(out); // <-- NEW
+    sheet.getRange(1, 1, 1, width).setFontWeight('bold'); // <-- NEW
+    sheet.getRange(out.length, 1, 1, width).setFontWeight('bold'); // <-- NEW
+    sheet.setFrozenRows(1); // <-- NEW
+    sheet.setFrozenColumns(4); // <-- NEW
+
+    ss.toast(rows.length + ' ad rows from ' + docs.length + ' hourly records.', 'Plays by Day Refreshed', 8); // <-- NEW
+  } catch (error) { // <-- NEW
+    SpreadsheetApp.getUi().alert('Plays by Day stopped', error.message, SpreadsheetApp.getUi().ButtonSet.OK); // <-- NEW
+  } // <-- NEW
+} // <-- NEW
+
+
+/**
+ * Reads proofOfPlayHourly records from a start time onward, in pages,
+ * so it is not limited to 1,000 records.
+ */
+function workbookBatchQueryHourly_(sinceIso) { // <-- NEW
+  const url = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents:runQuery'; // <-- NEW
+  const pageSize = 500; // <-- NEW
+  const all = []; // <-- NEW
+  let offset = 0; // <-- NEW
+
+  while (true) { // <-- NEW
+    const body = { // <-- NEW
+      structuredQuery: { // <-- NEW
+        from: [{ collectionId: 'proofOfPlayHourly' }], // <-- NEW
+        where: { fieldFilter: { field: { fieldPath: 'hourStart' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: sinceIso } } }, // <-- NEW
+        orderBy: [{ field: { fieldPath: 'hourStart' }, direction: 'ASCENDING' }], // <-- NEW
+        offset: offset, // <-- NEW
+        limit: pageSize // <-- NEW
+      } // <-- NEW
+    }; // <-- NEW
+
+    const response = UrlFetchApp.fetch(url, { // <-- NEW
+      method: 'post', // <-- NEW
+      contentType: 'application/json', // <-- NEW
+      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, // <-- NEW
+      payload: JSON.stringify(body), // <-- NEW
+      muteHttpExceptions: true // <-- NEW
+    }); // <-- NEW
+    if (response.getResponseCode() !== 200) { // <-- NEW
+      throw new Error('Could not read proofOfPlayHourly: HTTP ' + response.getResponseCode() + ' ' + response.getContentText()); // <-- NEW
+    } // <-- NEW
+
+    const page = JSON.parse(response.getContentText()).filter(r => r.document).map(r => r.document); // <-- NEW
+    page.forEach(d => all.push(d)); // <-- NEW
+
+    if (page.length < pageSize) break; // <-- NEW
+    offset += pageSize; // <-- NEW
+    if (offset > 50000) throw new Error('More than 50,000 hourly records; stopped safely.'); // <-- NEW
+  } // <-- NEW
+
+  return all; // <-- NEW
+} // <-- NEW
