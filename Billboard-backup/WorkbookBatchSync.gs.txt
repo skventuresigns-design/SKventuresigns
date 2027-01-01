@@ -173,16 +173,13 @@ function buildWorkbookBatchPlan_() {
       if (!Number.isInteger(position) || position < 1 || position > 20) {
         plan.issues.push({tab, row, message:'Position must be a whole number from 1 to 20.'}); return;
       }
+      // Blip rows have no URL and need no Ad ID or contract. Skip them here. // <-- NEW
+      if (adType === 'Blip') return; // <-- NEW
       if (!name || !assetUrl) { plan.issues.push({tab, row, message:'Missing advertiser/name or URL.'}); return; }
       if (/^(\.\/preview\.html|preview\.html)$/i.test(assetUrl)) return; // intentional default slot artwork/widget
       // Ad Type is required only to decide contract/proof-of-play handling.
       // A blank Ad Type must not block safe Ad ID identity work.
       if (adType && !['Paid Advertiser','S&K House Ad','Filler','Blip'].includes(adType)) { plan.issues.push({tab, row, message:'Unrecognized Ad Type: ' + adType}); return; }
-      // Blip is reserved for a later integration phase; skip it entirely now.
-      if (adType === 'Blip') {
-        if (existingAdId || existingContractId) plan.issues.push({tab, row, message:'Blip row skipped; existing IDs preserved for later integration.'});
-        return;
-      }
       if (adType === 'Filler') {
         if (existingContractId) plan.issues.push({tab, row, message:'Filler row has a Contract ID; preserved for manual review.'});
         return;
@@ -515,7 +512,8 @@ function buildFirestorePlaylists_() {
       active: h.indexOf('active date'),
       expires: h.indexOf('expiration date'),
       adId: h.indexOf('ad id'),
-      contractId: h.indexOf('contract id')
+      contractId: h.indexOf('contract id'),
+      adType: h.indexOf('ad type') // <-- NEW: find the Ad Type column
     };
 
     if (col.position === -1 || col.name === -1 || col.url === -1 ||
@@ -530,23 +528,26 @@ function buildFirestorePlaylists_() {
       const name = String(r[col.name] || '').trim();
       const imageUrl = String(r[col.url] || '').trim();
       const status = String(r[col.status] || '').trim().toLowerCase();
+      const adType = col.adType === -1 ? '' : String(r[col.adType] || '').trim(); // <-- NEW
+      const isBlip = adType.toLowerCase() === 'blip'; // <-- NEW: a Blip row needs no picture link
 
       if (!Number.isInteger(position) || position < 1 || position > 20 ||
-          !name || !imageUrl ||
           !['active', 'true', 'yes', '1'].includes(status)) {
         return;
       }
+      if (!isBlip && (!name || !imageUrl)) return; // <-- NEW: only normal rows need a name and a link
 
       ads.push({
         mapValue: {
           fields: {
             position: { integerValue: String(position) },
-            advertiser: { stringValue: name },
+            advertiser: { stringValue: name || adType }, // <-- CHANGED: name can be empty on a Blip row
             imageUrl: { stringValue: imageUrl },
             activeDate: { stringValue: playlistDateString_(r[col.active]) },
             expirationDate: { stringValue: playlistDateString_(r[col.expires]) },
             adId: { stringValue: col.adId === -1 ? '' : String(r[col.adId] || '').trim() },
-            contractId: { stringValue: col.contractId === -1 ? '' : String(r[col.contractId] || '').trim() }
+            contractId: { stringValue: col.contractId === -1 ? '' : String(r[col.contractId] || '').trim() },
+            adType: { stringValue: adType } // <-- NEW: "Blip" = a Blip slot
           }
         }
       });
