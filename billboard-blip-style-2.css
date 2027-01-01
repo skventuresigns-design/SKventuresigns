@@ -1,0 +1,106 @@
+
+
+    #sk-ad-viewport {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: calc(100% - var(--bar-height)) !important;
+        z-index: 1 !important;
+        background: #000000 !important;
+        overflow: hidden !important;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+    }
+
+    /* FULLSCREEN BILLBOARD MODE (?nobanner=true) */
+    .nobanner-mode #sk-bottom-bar {
+        display: none !important;
+    }
+    .nobanner-mode #sk-ad-viewport {
+        height: 100% !important;
+    }
+
+    .sk-ad-slide {
+        display: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        justify-content: center !important;
+        align-items: center !important;
+        background: #000000 !important;
+        position: absolute;
+        inset: 0;
+    }
+
+    .sk-ad-slide.active { display: flex !important; }
+
+    /* DEFAULT (TV MODE): Buffering with object-fit: contain */
+    .sk-ad-slide img, 
+    .sk-ad-slide video,
+    .sk-ad-slide object {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important; 
+        border: none;
+        filter: saturate(1.12) contrast(1.05) brightness(0.98) !important;
+        transition: filter 0.8s ease !important;
+    }
+
+    /* BILLBOARD MODE: Full-edge stretch with object-fit: fill */
+    .nobanner-mode .sk-ad-slide img,
+    .nobanner-mode .sk-ad-slide video,
+    .nobanner-mode .sk-ad-slide object {
+        object-fit: fill !important;
+    }
+
+    .dark-mode .sk-ad-slide img, 
+    .dark-mode .sk-ad-slide video,
+    .dark-mode .sk-ad-slide object {
+        filter: saturate(1.08) contrast(1.02) brightness(0.75) !important;
+    }
+
+    .sk-house-slide {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, #3E0100 0%, #150000 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #ffffff;
+        text-align: center;
+        padding: 40px;
+        box-sizing: border-box;
+    }
+    .sk-house-slide h1 {
+        font-size: clamp(32px, 5vw, 90px);
+        color: var(--sk-yellow);
+        margin: 0 0 20px 0;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        -webkit-text-stroke: 2px black;
+    }
+    .sk-house-slide p {
+        font-size: clamp(20px, 3vw, 55px);
+        margin: 0;
+        font-weight: 900;
+        letter-spacing: 3px;
+    }
+
+    #sk-bottom-bar {
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: var(--bar-height) !important;
+        background: var(--bb-bottom-bg) !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 0 clamp(15px, 2.5vw, 50px) !important;
+        gap: clamp(10px, 2vw, 30px) !important;
+        z-index: 10 !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
