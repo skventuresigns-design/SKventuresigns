@@ -525,6 +525,7 @@ function buildFirestorePlaylists_() {
 
     const locationId = String(row[idIdx] || '').trim().toLowerCase();
     const tabName = String(row[tabIdx] || '').trim();
+    const blipSignId = playerIdx === -1 ? '' : String(row[playerIdx] || '').trim(); // <-- NEW: Player ID column (I) holds the Blip Sign ID
 
     if (!locationId || !tabName) throw new Error('An enabled location is missing its ID or Sheet Tab Name.');
     if (!/^[a-z0-9_-]+$/.test(locationId)) throw new Error('Invalid Location ID: ' + locationId);
@@ -600,6 +601,7 @@ function buildFirestorePlaylists_() {
         updatedAt: { timestampValue: new Date().toISOString() },
         reportingEnabled: { booleanValue: yes.includes(String(row[reportingIdx] || '').trim().toLowerCase()) },
         hoursJson: { stringValue: tvHours ? JSON.stringify(tvHours) : '' },
+        blipSignId: { stringValue: blipSignId }, // <-- NEW: Blip Sign ID for this location
         ads: { arrayValue: { values: ads } }
       }
     });
