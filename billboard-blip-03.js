@@ -1,5 +1,5 @@
 // Stays inactive until POP_ENDPOINT is filled in and the page is opened with &popkey=...
-const POP_ENDPOINT = ''; // <-- TEST PAGE: proof-of-play is OFF. Test plays never go to the live system.
+const POP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzE48GQKPUrpdBihvZuWxQOosk7jiT11bGz_RjdqjwPlfVfTixa7SzC3ghT-CKILaKG4Q/exec'; // <-- CHANGED: dev web app; proof of play stays off without a valid popkey
 const POP_KEY = urlParams.get('popkey') || '';
 const POP_STORE_KEY = `skPopPendingBlipTest_${activeTown}`; // <-- CHANGED
 const POP_BATCH_SIZE = 300;
